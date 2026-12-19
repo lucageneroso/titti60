@@ -619,10 +619,32 @@ button:focus-visible, .group-option input:focus-visible + span {
   color:#e4d2ae; font: italic 400 .82rem/1.5 var(--reading);
 }
 
-/* Inverno attorno al libro, mai sui campi o sulle foto. */
-.snow-layer { position:fixed; z-index:0; pointer-events:none; }
-.snowflake { box-shadow:none; filter:blur(.3px); background:#fff8e6; }
-.snowflake.is-gold { background:#ead5a9; box-shadow:none; }
+/* Inverno in primo piano: sopra il libro e il foglio in movimento,
+   ma sotto dialoghi e lightbox. La neve non intercetta alcun gesto. */
+.book-theme > .snow-layer {
+  position:fixed;
+  inset:0;
+  z-index:40;
+  pointer-events:none!important;
+  overflow:hidden;
+}
+.book-theme > .snow-layer *,
+.book-theme > .snow-layer .snowflake { pointer-events:none!important; }
+.book-theme > .snow-layer .snowflake {
+  filter:none;
+  background:#fffefa;
+  box-shadow:0 0 0 .45px #99846c70, 0 1px 2px #654c3159, 0 0 3px #ffffff90;
+  opacity:.75!important;
+}
+.book-theme > .snow-layer .snowflake:nth-child(3n) { opacity:.54!important; }
+.book-theme > .snow-layer .snowflake:nth-child(4n+2) { opacity:.88!important; }
+.book-theme > .snow-layer .snowflake.is-gold {
+  background:#f7ecd3;
+  box-shadow:0 0 0 .5px #a18b5f80, 0 1px 2px #654c314f;
+}
+@media(prefers-reduced-motion:reduce) {
+  .book-theme > .snow-layer { display:none!important; }
+}
 
 /* Tablet e telefoni: un libro, una pagina alla volta.
    Le linguette riprendono gli stessi controller reali dell'app. */
