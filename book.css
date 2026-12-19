@@ -916,3 +916,57 @@ button:focus-visible, .group-option input:focus-visible + span {
 @media print{
   .page-turn-layer,.page-turn-corner,.turn-ghost-staging{display:none!important;}
 }
+
+
+/* Tavola illustrata del capitolo: fotografia vera e ben leggibile.
+   Non è un fregio mascherato, né dipende dal caricamento di un file esterno. */
+.book-theme .chapter-body {
+  justify-content:flex-start;
+}
+.book-theme .chapter-body .challenge-card {
+  flex:0 0 auto;
+}
+.book-theme .chapter-body .challenge-illustration {
+  position:relative;
+  display:block;
+  flex:0 0 auto;
+  width:100%;
+  max-width:470px;
+  margin:21px auto 0;
+  padding:7px;
+  box-sizing:border-box;
+  background:#fff8e9;
+  border:1px solid #aa8b57;
+  outline:1px solid #bba06a50;
+  outline-offset:3px;
+  box-shadow:1px 3px 8px #563a2324;
+  overflow:visible;
+  opacity:1;
+  mix-blend-mode:normal;
+}
+.book-theme .challenge-illustration img {
+  display:block;
+  width:100%;
+  height:auto;
+  aspect-ratio:1.75;
+  object-fit:cover;
+  object-position:70% 65%;
+  border:1px solid #b9a17c;
+  border-radius:0;
+  opacity:1;
+  -webkit-mask-image:none;
+  mask-image:none;
+}
+@media(min-width:821px) {
+  .book-theme .book-challenge-page {padding-bottom:50px;}
+  .book-theme .chapter-body .challenge-illustration {margin-top:24px;}
+}
+@media(min-width:821px) and (max-height:820px) {
+  /* Su schermi bassi la pagina scorre senza trattenere la fotografia fuori vista. */
+  .book-theme .book-challenge-page > .chapter-body {position:relative;top:auto;}
+}
+@media(max-width:820px) {
+  .book-theme .chapter-body .challenge-illustration {margin-top:19px;padding:5px;}
+  .book-theme .challenge-illustration img {aspect-ratio:1.45;object-position:88% 55%;}
+  .book-theme .chapter-next {margin-top:20px;}
+}
