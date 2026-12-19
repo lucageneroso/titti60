@@ -3,27 +3,34 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="theme-color" content="#1F4D3A">
+  <meta name="theme-color" content="#25382f">
   <title>Titti, 60 anni in versi e scatti</title>
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="apple-touch-icon" href="favicon.svg">
   <link rel="manifest" href="manifest.json">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="preload" href="assets/frontespizio.webp" as="image">
+  <link rel="preload" href="assets/cormorant-regular.woff" as="font" type="font/woff" crossorigin>
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="book.css">
 </head>
-<body>
-  <header class="hero">
-    <p class="hero-eyebrow">28 Dicembre 2026</p>
-    <h1 class="hero-title" id="hero-title">Titti, 60 anni in versi e scatti</h1>
-    <p class="hero-subtitle">Una festa di parole, sorrisi e fotografie</p>
-    <svg class="hero-wave" viewBox="0 0 1200 60" preserveAspectRatio="none" aria-hidden="true">
-      <path d="M0,32 C180,62 360,2 580,28 C800,54 1020,8 1200,30 L1200,60 L0,60 Z" fill="#FBF6EC"></path>
-    </svg>
-  </header>
-
-  <main class="container">
+<body class="guest book-theme">
+  <div class="book-stage">
+    <main class="container book-volume" aria-label="Libro della festa">
+      <div class="book-intro-spread book-spread">
+        <header class="book-page book-left book-title-page">
+          <div class="title-page-content">
+            <p class="book-date">28 Dicembre 2026</p>
+            <div class="book-ornament" aria-hidden="true"><i></i></div>
+            <h1 class="book-title" id="hero-title">Titti, 60 anni in versi e scatti</h1>
+            <p class="book-dedication">Una festa di parole, sorrisi e fotografie</p>
+            <figure class="title-illustration" aria-hidden="true">
+              <img src="assets/frontespizio.webp" alt="" width="1200" height="800">
+            </figure>
+          </div>
+          <div class="title-page-foot" aria-hidden="true"></div>
+        </header>
+        <div class="book-page book-right book-entry-page">
+          <div class="entry-page-content">
     <!-- Caricamento iniziale -->
     <section id="view-loading" class="card loading-box">
       <div class="spinner" aria-hidden="true"></div>
@@ -32,7 +39,7 @@
 
     <!-- Codice festa mancante o non valido -->
     <section id="view-code" class="card card-notebook hidden">
-      <h2 class="card-title">Codice festa richiesto</h2>
+      <h2 class="card-title">Apri il libro della festa</h2>
       <p class="card-text">
         Per entrare, inquadra il <strong>QR code</strong> della festa con la fotocamera del telefono.
         In alternativa puoi scrivere qui il codice ricevuto.
@@ -146,8 +153,23 @@
       </div>
     </section>
 
-    <!-- Schermata principale del partecipante (con la sfida fissa in alto) -->
-    <section id="view-main" class="hidden">
+          </div>
+          <div class="page-frieze entry-frieze" aria-hidden="true"><img src="assets/fregio.webp" alt="" width="1400" height="467"></div>
+        </div>
+      </div>
+
+    <!-- Schermata principale del partecipante: due pagine dello stesso libro. -->
+    <section id="view-main" class="book-spread book-main-spread hidden" data-mobile-page="challenge">
+      <nav class="mobile-chapter-tabs" aria-label="Pagine del libro">
+        <button type="button" class="mobile-chapter-tab" data-book-page="challenge" aria-current="page">La sfida</button>
+        <button type="button" class="mobile-chapter-tab" data-book-page="mine">Le mie foto</button>
+        <button type="button" class="mobile-chapter-tab" data-book-page="gallery">Galleria</button>
+      </nav>
+      <div id="main-alert" class="alert alert-info book-spread-alert hidden" role="status"></div>
+      <div class="book-page book-left book-challenge-page">
+        <div class="chapter-body">
+        <div class="running-title">Titti, 60 anni in versi e scatti</div>
+        <div class="running-rule" aria-hidden="true"></div>
       <div class="participant-bar">
         <div class="participant-who">
           <strong id="active-name"></strong>
@@ -159,6 +181,7 @@
       </div>
 
       <article class="challenge-card" aria-label="La tua sfida fotografica">
+        <span class="challenge-ribbon" aria-hidden="true"></span>
         <div class="challenge-meta">
           <span class="challenge-label" id="challenge-owner">La tua sfida</span>
           <span class="badge" id="challenge-badge"></span>
@@ -172,8 +195,12 @@
         </div>
       </article>
 
-      <div id="main-alert" class="alert alert-info hidden" role="status"></div>
+        <button type="button" class="btn btn-primary chapter-next" data-book-page="mine">Scatta o carica foto <span aria-hidden="true">→</span></button>
+        <div class="page-frieze challenge-frieze" aria-hidden="true"><img src="assets/fregio.webp" alt="" width="1400" height="467"></div>
+        </div>
+      </div>
 
+      <div class="book-page book-right book-album-page">
       <!-- Schede: Le mie foto / Galleria -->
       <nav class="tabs" role="tablist" aria-label="Sezioni della festa">
         <button type="button" class="tab-btn is-active" id="tab-mine" role="tab" aria-selected="true">
@@ -253,6 +280,7 @@
       <!-- Pannello: Galleria di tutti -->
       <div id="panel-gallery" class="hidden">
         <section class="card">
+          <h2 class="card-title gallery-heading">La galleria della festa</h2>
           <div id="voting-banner" class="voting-banner is-closed hidden" role="status"></div>
 
           <div class="gallery-toolbar">
@@ -277,15 +305,12 @@
           <div id="gallery-grid" class="gallery-grid hidden"></div>
         </section>
       </div>
+      </div>
     </section>
 
-    <div class="footer-note">
-      <svg class="footer-wave" viewBox="0 0 120 18" fill="none" aria-hidden="true">
-        <path d="M4 10 C22 2, 40 16, 60 9 C80 2, 98 16, 116 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path>
-      </svg>
-      <p style="margin: 6px 0 0;">Con affetto, per i 60 anni di Cristiana</p>
-    </div>
-  </main>
+    </main>
+    <footer class="book-colophon">Con affetto, per i 60 anni di Cristiana</footer>
+  </div>
 
   <!-- Finestra cambia / aggiungi partecipante -->
   <div id="modal-switcher" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="switcher-title">
@@ -347,5 +372,8 @@
   <script src="db.js"></script>
   <script src="photo.js"></script>
   <script src="app.js"></script>
+  <script src="effects.js" defer></script>
+  <script src="page-turn.js" defer></script>
+  <script src="book-ui.js" defer></script>
 </body>
 </html>
