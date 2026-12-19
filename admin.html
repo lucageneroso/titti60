@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#1F4D3A">
+  <title>Organizzatore · Titti, 60 anni</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+  <header class="hero">
+    <p class="hero-eyebrow">Pagina Organizzatore</p>
+    <h1 class="hero-title" id="admin-hero-title">Titti, 60 anni in versi e scatti</h1>
+    <p class="hero-subtitle">Gestione festa, votazioni, premiazione e proiezione</p>
+    <svg class="hero-wave" viewBox="0 0 1200 60" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0,32 C180,62 360,2 580,28 C800,54 1020,8 1200,30 L1200,60 L0,60 Z" fill="#FBF6EC"></path>
+    </svg>
+  </header>
+
+  <main class="container admin-container">
+    <!-- Login organizzatore -->
+    <section id="admin-view-login" class="card card-notebook" style="max-width: 460px; margin: 0 auto;">
+      <h2 class="card-title">Accesso organizzatore</h2>
+      <p class="card-text">Inserisci la password impostata in <code>PASSWORD_ADMIN</code> nelle Proprietà dello script.</p>
+      <div id="login-alert" class="alert alert-error hidden" role="alert"></div>
+      <form id="form-login" novalidate>
+        <div class="field">
+          <label for="input-admin-password">Password</label>
+          <input type="password" id="input-admin-password" autocomplete="current-password" required>
+        </div>
+        <button type="submit" class="btn btn-primary" id="btn-login">Accedi</button>
+      </form>
+    </section>
+
+    <!-- Pannello principale -->
+    <section id="admin-view-panel" class="hidden">
+      <div class="admin-topbar">
+        <span class="badge badge-adulti" id="admin-status-badge">Connesso</span>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <button type="button" class="btn-chip" id="btn-admin-refresh">Aggiorna dati</button>
+          <button type="button" class="btn-chip" id="btn-admin-logout" style="border-color: var(--muted); color: var(--muted);">Esci</button>
+        </div>
+      </div>
+
+      <div id="admin-alert" class="alert alert-error hidden" role="alert"></div>
+
+      <nav class="admin-tabs" role="tablist" aria-label="Sezioni organizzatore">
+        <button type="button" class="admin-tab-btn is-active" data-tab="control">Controllo</button>
+        <button type="button" class="admin-tab-btn" data-tab="photos">Foto</button>
+        <button type="button" class="admin-tab-btn" data-tab="people">Partecipanti e sfide</button>
+        <button type="button" class="admin-tab-btn" data-tab="qr">QR stampabile</button>
+      </nav>
+
+      <!-- Tab: Controllo -->
+      <div id="tab-panel-control">
+        <div class="stats-grid" id="stats-grid">
+          <div class="stat-box"><span class="stat-num" id="stat-partecipanti">0</span><span class="stat-label">Partecipanti</span></div>
+          <div class="stat-box"><span class="stat-num" id="stat-sfide">0/0</span><span class="stat-label">Sfide assegnate</span></div>
+          <div class="stat-box"><span class="stat-num" id="stat-foto">0</span><span class="stat-label">Foto visibili</span></div>
+          <div class="stat-box"><span class="stat-num is-crimson" id="stat-voti">0</span><span class="stat-label">Voti raccolti</span></div>
+        </div>
+
+        <section class="card card-notebook">
+          <div class="voting-control" id="voting-control-box">
+            <div class="voting-control-text">
+              <h3 id="voting-control-title">Votazioni chiuse</h3>
+              <p id="voting-control-desc">Gli invitati possono scattare foto e guardare la galleria, ma non votare.</p>
+            </div>
+            <button type="button" class="btn btn-primary" id="btn-toggle-voting" style="width: auto; min-width: 210px;">
+              Apri votazioni
+            </button>
+          </div>
+
+          <div class="quick-actions">
+            <button type="button" class="btn btn-forest" id="btn-open-ceremony">Premiazione</button>
+            <button type="button" class="btn btn-outline" id="btn-open-slideshow">Proiezione (Slideshow)</button>
+            <button type="button" class="btn btn-ghost" id="btn-go-qr">Stampa QR code</button>
+          </div>
+        </section>
+      </div>
+
+      <!-- Tab: Foto -->
+      <div id="tab-panel-photos" class="hidden">
+        <section class="card">
+          <div class="gallery-toolbar">
+            <div class="filter-pills">
+              <button type="button" class="filter-pill is-active" data-photo-filter="all">Tutte</button>
+              <button type="button" class="filter-pill" data-photo-filter="visible">Visibili</button>
+              <button type="button" class="filter-pill" data-photo-filter="hidden">Nascoste</button>
+            </div>
+            <span class="my-photos-count" id="admin-photos-count">0 foto</span>
+          </div>
+          <div id="admin-photos-empty" class="placeholder-box hidden">Nessuna foto in questa vista.</div>
+          <div id="admin-photos-grid" class="admin-photos-grid"></div>
+        </section>
+      </div>
+
+      <!-- Tab: Partecipanti e sfide -->
+      <div id="tab-panel-people" class="hidden">
+        <section class="card">
+          <div class="field" style="margin-bottom: 14px;">
+            <label for="input-search-people">Cerca partecipante o sfida</label>
+            <input type="text" id="input-search-people" placeholder="Scrivi un nome o una parola della sfida…">
+          </div>
+          <p class="field-hint" id="free-challenges-info" style="margin: -6px 0 14px;"></p>
+          <div id="admin-people-list"></div>
+        </section>
+      </div>
+
+      <!-- Tab: QR stampabile -->
+      <div id="tab-panel-qr" class="hidden">
+        <section class="card no-print">
+          <h2 class="card-title">Prepara il foglio con il QR code</h2>
+          <p class="card-text">
+            Il QR viene creato direttamente nel tuo browser (il codice festa non viene inviato a siti esterni).
+            Verifica l'indirizzo pubblico della pagina invitati qui sotto e poi clicca <strong>Stampa</strong>.
+          </p>
+          <div class="field">
+            <label for="input-qr-base-url">Indirizzo base dell'app (senza <code>?k=...</code>)</label>
+            <input type="text" id="input-qr-base-url" placeholder="https://tuoutente.github.io/tuorepository/">
+            <p class="field-hint">Dopo la Fase 7 (GitHub Pages), incolla qui l'URL definitivo del tuo sito pubblico.</p>
+          </div>
+          <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+            <button type="button" class="btn btn-forest" id="btn-generate-qr" style="width: auto;">Rigenera QR</button>
+            <button type="button" class="btn btn-primary" id="btn-print-qr" style="width: auto;">Stampa pagina QR</button>
+            <button type="button" class="btn btn-outline" id="btn-copy-qr-url" style="width: auto;">Copia link</button>
+          </div>
+          <div id="qr-alert" class="alert alert-warn hidden" style="margin-top: 12px; margin-bottom: 0;"></div>
+        </section>
+
+        <section class="card">
+          <div class="qr-poster" id="qr-poster">
+            <p class="qr-poster-eyebrow">28 Dicembre 2026</p>
+            <h2 class="qr-poster-title" id="qr-poster-title">Titti, 60 anni in versi e scatti</h2>
+            <p class="qr-poster-sub">Inquadra il codice con la fotocamera del telefono per partecipare!</p>
+            <div class="qr-svg-wrap" id="qr-svg-wrap" aria-label="QR code della festa"></div>
+            <ol class="qr-steps">
+              <li>Apri il link che compare sulla fotocamera.</li>
+              <li>Scrivi nome e cognome e scopri la tua <strong>sfida unica</strong>.</li>
+              <li>Scatta quante foto vuoi e segna quella della tua sfida.</li>
+              <li>Guarda la galleria di tutti e vota i premi!</li>
+            </ol>
+            <p class="qr-url-preview" id="qr-url-preview"></p>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <p class="footer-note">Pagina riservata a chi organizza la festa</p>
+  </main>
+
+  <!-- Overlay a tutto schermo: Premiazione -->
+  <div id="overlay-ceremony" class="ceremony-overlay hidden" role="dialog" aria-modal="true" aria-label="Premiazione">
+    <div class="ceremony-header">
+      <span class="ceremony-eyebrow" id="ceremony-progress">Premiazione</span>
+      <button type="button" class="btn-dark" id="btn-ceremony-close">Chiudi Premiazione</button>
+    </div>
+
+    <div class="ceremony-body">
+      <h2 class="ceremony-cat-title" id="ceremony-cat-title"></h2>
+      <p class="ceremony-cat-sub" id="ceremony-cat-sub"></p>
+
+      <button type="button" class="btn-gold" id="btn-ceremony-reveal">Svela vincitore!</button>
+
+      <div id="ceremony-winners" class="ceremony-winners-grid hidden"></div>
+      <p id="ceremony-empty" class="ceremony-cat-sub hidden">Nessun voto valido per questa categoria.</p>
+    </div>
+
+    <div class="ceremony-footer">
+      <button type="button" class="btn-dark" id="btn-ceremony-prev">‹ Precedente</button>
+      <button type="button" class="btn-dark" id="btn-ceremony-next">Prossima categoria ›</button>
+    </div>
+  </div>
+
+  <!-- Overlay a tutto schermo: Proiezione (Slideshow) -->
+  <div id="overlay-slideshow" class="slideshow-overlay hidden" role="dialog" aria-modal="true" aria-label="Proiezione foto">
+    <div class="slideshow-stage">
+      <img id="slideshow-img" class="slideshow-img" alt="Foto in proiezione">
+      <span id="slideshow-loading" class="lightbox-loading-pill hidden">Caricamento…</span>
+    </div>
+
+    <div class="slideshow-caption">
+      <div>
+        <p class="slideshow-author" id="slideshow-author">Titti, 60 anni in versi e scatti</p>
+        <p class="slideshow-sub" id="slideshow-sub"></p>
+      </div>
+      <div class="slideshow-controls">
+        <span class="lightbox-counter" id="slideshow-counter">0 / 0</span>
+        <button type="button" class="btn-dark" id="btn-slide-prev" aria-label="Precedente">‹</button>
+        <button type="button" class="btn-dark" id="btn-slide-toggle">Pausa</button>
+        <button type="button" class="btn-dark" id="btn-slide-next" aria-label="Successiva">›</button>
+        <select id="select-slide-speed" class="btn-dark" aria-label="Velocità">
+          <option value="5000">5s</option>
+          <option value="8000" selected>8s</option>
+          <option value="12000">12s</option>
+        </select>
+        <button type="button" class="btn-dark" id="btn-slide-fullscreen">Schermo intero</button>
+        <button type="button" class="btn-dark" id="btn-slide-close">Chiudi</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+  <script src="config.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>

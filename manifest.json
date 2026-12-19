@@ -1,0 +1,16 @@
+{
+  "name": "Titti, 60 anni in versi e scatti",
+  "short_name": "Titti 60",
+  "lang": "it",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#FBF6EC",
+  "theme_color": "#1F4D3A",
+  "icons": [
+    {
+      "src": "favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

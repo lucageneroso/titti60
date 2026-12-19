@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#1F4D3A">
+  <title>Titti, 60 anni in versi e scatti</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="apple-touch-icon" href="favicon.svg">
+  <link rel="manifest" href="manifest.json">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="hero">
+    <p class="hero-eyebrow">28 Dicembre 2026</p>
+    <h1 class="hero-title" id="hero-title">Titti, 60 anni in versi e scatti</h1>
+    <p class="hero-subtitle">Una festa di parole, sorrisi e fotografie</p>
+    <svg class="hero-wave" viewBox="0 0 1200 60" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0,32 C180,62 360,2 580,28 C800,54 1020,8 1200,30 L1200,60 L0,60 Z" fill="#FBF6EC"></path>
+    </svg>
+  </header>
+
+  <main class="container">
+    <!-- Caricamento iniziale -->
+    <section id="view-loading" class="card loading-box">
+      <div class="spinner" aria-hidden="true"></div>
+      <p class="card-text" id="loading-text">Sto aprendo il quaderno della festa…</p>
+    </section>
+
+    <!-- Codice festa mancante o non valido -->
+    <section id="view-code" class="card card-notebook hidden">
+      <h2 class="card-title">Codice festa richiesto</h2>
+      <p class="card-text">
+        Per entrare, inquadra il <strong>QR code</strong> della festa con la fotocamera del telefono.
+        In alternativa puoi scrivere qui il codice ricevuto.
+      </p>
+      <div id="code-alert" class="alert alert-error hidden" role="alert"></div>
+      <form id="form-code" novalidate>
+        <div class="field">
+          <label for="input-party-code">Codice della festa</label>
+          <input
+            type="text"
+            id="input-party-code"
+            name="partyCode"
+            autocomplete="off"
+            autocapitalize="none"
+            spellcheck="false"
+            placeholder="Inserisci il codice"
+            required
+          >
+        </div>
+        <button type="submit" class="btn btn-primary" id="btn-verify-code">Entra</button>
+      </form>
+    </section>
+
+    <!-- Ingresso con nome e cognome -->
+    <section id="view-entry" class="card card-notebook hidden">
+      <h2 class="card-title" id="entry-title">Benvenuto alla festa</h2>
+      <p class="card-text" id="entry-subtitle">
+        Scrivi nome e cognome per ricevere la tua sfida fotografica segreta.
+      </p>
+
+      <div id="entry-alert" class="alert alert-error hidden" role="alert"></div>
+
+      <form id="form-entry" novalidate>
+        <div class="field">
+          <label for="input-nome">Nome</label>
+          <input
+            type="text"
+            id="input-nome"
+            name="nome"
+            autocomplete="given-name"
+            placeholder="Es. Marco"
+            maxlength="50"
+            required
+          >
+        </div>
+
+        <div class="field">
+          <label for="input-cognome">Cognome</label>
+          <input
+            type="text"
+            id="input-cognome"
+            name="cognome"
+            autocomplete="family-name"
+            placeholder="Es. Rossi"
+            maxlength="50"
+            required
+          >
+          <p class="field-hint" id="cognome-hint">
+            Se c'è un omonimo, aggiungi un'iniziale o un soprannome.
+          </p>
+        </div>
+
+        <div class="field">
+          <label>Chi partecipa?</label>
+          <div class="group-choice" role="radiogroup" aria-label="Tipo di partecipante">
+            <label class="group-option">
+              <input type="radio" name="gruppo" value="adulti" checked>
+              <span class="group-option-face">
+                Adulto
+                <small>Sfide per grandi</small>
+              </span>
+            </label>
+            <label class="group-option">
+              <input type="radio" name="gruppo" value="bambini">
+              <span class="group-option-face">
+                Bambino
+                <small>Sfide speciali bimbi</small>
+              </span>
+            </label>
+          </div>
+        </div>
+
+        <div class="btn-stack">
+          <button type="submit" class="btn btn-primary" id="btn-enter">
+            Scopri la mia sfida
+          </button>
+          <button type="button" class="btn btn-ghost hidden" id="btn-cancel-add">
+            Torna al profilo attivo
+          </button>
+        </div>
+      </form>
+
+      <div id="entry-saved-box" class="hidden" style="margin-top: 18px; padding-top: 14px; border-top: 1px dashed var(--line);">
+        <p class="field-hint" style="margin: 0 0 8px;">Già salvati su questo telefono:</p>
+        <div id="entry-saved-chips" class="saved-chips"></div>
+      </div>
+    </section>
+
+    <!-- Riconoscimento omonimi / recupero ("Sei tu?") -->
+    <section id="view-confirm" class="card card-notebook hidden">
+      <h2 class="card-title">Sei tu?</h2>
+      <p class="card-text">
+        Questo nome è già registrato alla festa. Se hai cambiato telefono o cancellato i dati del browser, puoi recuperare la tua sfida qui sotto.
+      </p>
+      <div id="confirm-alert" class="alert alert-error hidden" role="alert"></div>
+      <div id="candidates-list"></div>
+      <div class="btn-stack" style="margin-top: 12px;">
+        <button type="button" class="btn btn-outline" id="btn-not-me">
+          No, sono un'altra persona
+        </button>
+      </div>
+    </section>
+
+    <!-- Schermata principale del partecipante (con la sfida fissa in alto) -->
+    <section id="view-main" class="hidden">
+      <div class="participant-bar">
+        <div class="participant-who">
+          <strong id="active-name"></strong>
+          <span id="active-group-label"></span>
+        </div>
+        <button type="button" class="btn-chip" id="btn-open-switcher">
+          Cambia / Aggiungi
+        </button>
+      </div>
+
+      <article class="challenge-card" aria-label="La tua sfida fotografica">
+        <div class="challenge-meta">
+          <span class="challenge-label" id="challenge-owner">La tua sfida</span>
+          <span class="badge" id="challenge-badge"></span>
+        </div>
+        <p class="challenge-text" id="challenge-text"></p>
+        <div class="challenge-footer">
+          <span id="challenge-code"></span>
+          <svg class="challenge-wave" viewBox="0 0 120 20" fill="none" aria-hidden="true">
+            <path d="M2 12 C22 2, 42 18, 62 10 C82 2, 102 18, 118 8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"></path>
+          </svg>
+        </div>
+      </article>
+
+      <div id="main-alert" class="alert alert-info hidden" role="status"></div>
+
+      <!-- Schede: Le mie foto / Galleria -->
+      <nav class="tabs" role="tablist" aria-label="Sezioni della festa">
+        <button type="button" class="tab-btn is-active" id="tab-mine" role="tab" aria-selected="true">
+          Le mie foto
+        </button>
+        <button type="button" class="tab-btn" id="tab-gallery" role="tab" aria-selected="false">
+          Galleria
+        </button>
+      </nav>
+
+      <!-- Pannello: Le mie foto -->
+      <div id="panel-mine">
+        <section class="card card-notebook">
+          <h2 class="card-title">Scatta o carica le tue foto</h2>
+          <p class="card-text">
+            Puoi inviare tutte le foto che vuoi. Anche se la connessione va e viene, le salviamo sul telefono e le inviamo appena possibile.
+          </p>
+
+          <label class="challenge-toggle" id="challenge-toggle-label">
+            <input type="checkbox" id="checkbox-is-challenge">
+            <span>Segna come <strong>"è la mia sfida"</strong></span>
+          </label>
+
+          <div class="upload-actions">
+            <label class="btn btn-primary btn-upload" for="input-camera">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"></path>
+                <circle cx="12" cy="13" r="3"></circle>
+              </svg>
+              <span>Scatta</span>
+            </label>
+            <input
+              type="file"
+              id="input-camera"
+              class="visually-hidden"
+              accept="image/*"
+              capture="environment"
+            >
+
+            <label class="btn btn-forest btn-upload" for="input-gallery">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                <path d="m21 15-5-5L5 21"></path>
+              </svg>
+              <span>Scegli dalla galleria</span>
+            </label>
+            <input
+              type="file"
+              id="input-gallery"
+              class="visually-hidden"
+              accept="image/*"
+              multiple
+            >
+          </div>
+
+          <div id="compress-status" class="alert alert-info hidden" role="status" style="margin-top: 14px; margin-bottom: 0;"></div>
+
+          <div id="queue-summary" class="queue-summary hidden" role="status">
+            <span id="queue-summary-text"></span>
+            <button type="button" class="btn-chip hidden" id="btn-retry-all">Riprova ora</button>
+          </div>
+        </section>
+
+        <section class="card" id="section-my-photos">
+          <div class="my-photos-header">
+            <h2 class="card-title" style="margin: 0;">Le tue foto</h2>
+            <span class="my-photos-count" id="my-photos-count">0 foto</span>
+          </div>
+          <div id="my-photos-empty" class="placeholder-box">
+            Non hai ancora caricato foto. Premi <strong>"Scatta"</strong> o <strong>"Scegli dalla galleria"</strong> per iniziare!
+          </div>
+          <div id="my-photos-grid" class="my-photos-grid hidden"></div>
+        </section>
+      </div>
+
+      <!-- Pannello: Galleria di tutti -->
+      <div id="panel-gallery" class="hidden">
+        <section class="card">
+          <div id="voting-banner" class="voting-banner is-closed hidden" role="status"></div>
+
+          <div class="gallery-toolbar">
+            <div class="filter-pills" role="group" aria-label="Filtra galleria">
+              <button type="button" class="filter-pill is-active" id="filter-all">Tutte</button>
+              <button type="button" class="filter-pill" id="filter-challenges">Solo sfide</button>
+            </div>
+            <button type="button" class="btn-chip" id="btn-refresh-gallery">Aggiorna</button>
+          </div>
+
+          <div class="gallery-status">
+            <span id="gallery-status-text">Apertura galleria…</span>
+            <span id="gallery-count-text"></span>
+          </div>
+
+          <div id="gallery-alert" class="alert alert-error hidden" role="alert"></div>
+
+          <div id="gallery-empty" class="placeholder-box hidden">
+            Ancora nessuna foto qui. Scatta la prima foto della festa!
+          </div>
+
+          <div id="gallery-grid" class="gallery-grid hidden"></div>
+        </section>
+      </div>
+    </section>
+
+    <div class="footer-note">
+      <svg class="footer-wave" viewBox="0 0 120 18" fill="none" aria-hidden="true">
+        <path d="M4 10 C22 2, 40 16, 60 9 C80 2, 98 16, 116 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path>
+      </svg>
+      <p style="margin: 6px 0 0;">Con affetto, per i 60 anni di Cristiana</p>
+    </div>
+  </main>
+
+  <!-- Finestra cambia / aggiungi partecipante -->
+  <div id="modal-switcher" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="switcher-title">
+    <div class="modal-sheet">
+      <h2 class="card-title" id="switcher-title">Chi sta usando il telefono?</h2>
+      <p class="card-text">Puoi passare da una persona all'altra oppure aggiungerne una nuova sullo stesso telefono.</p>
+      <div id="switcher-list" class="switcher-list"></div>
+      <div class="btn-stack">
+        <button type="button" class="btn btn-forest" id="btn-add-participant">
+          + Aggiungi un partecipante
+        </button>
+        <button type="button" class="btn btn-ghost" id="btn-close-switcher">
+          Chiudi
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Visualizzatore foto a schermo intero (Lightbox) -->
+  <div id="modal-lightbox" class="lightbox-backdrop hidden" role="dialog" aria-modal="true" aria-label="Foto ingrandita">
+    <div class="lightbox-topbar">
+      <span class="lightbox-counter" id="lightbox-counter"></span>
+      <button type="button" class="lightbox-close" id="btn-lightbox-close" aria-label="Chiudi">×</button>
+    </div>
+
+    <div class="lightbox-stage">
+      <button type="button" class="lightbox-nav lightbox-prev" id="btn-lightbox-prev" aria-label="Foto precedente">‹</button>
+      <img id="lightbox-img" class="lightbox-img" alt="Foto della festa">
+      <span id="lightbox-loading" class="lightbox-loading-pill hidden">Carico la foto grande…</span>
+      <button type="button" class="lightbox-nav lightbox-next" id="btn-lightbox-next" aria-label="Foto successiva">›</button>
+    </div>
+
+    <div class="lightbox-info">
+      <div class="lightbox-author-row">
+        <p class="lightbox-author" id="lightbox-author"></p>
+        <span class="lightbox-date" id="lightbox-date"></span>
+      </div>
+      <p class="lightbox-challenge hidden" id="lightbox-challenge"></p>
+      <div id="lightbox-error" class="alert alert-error hidden" style="margin: 10px 0 0;"></div>
+
+      <div id="lightbox-voting" class="lightbox-voting hidden">
+        <p class="lightbox-voting-title" id="lightbox-voting-title">Vota questa foto</p>
+        <p class="lightbox-vote-placeholder hidden" id="lightbox-voting-note"></p>
+        <div id="lightbox-vote-grid" class="vote-grid"></div>
+        <div id="lightbox-vote-readonly" class="vote-readonly-pills hidden"></div>
+        <p id="lightbox-vote-feedback" class="vote-feedback hidden" role="status"></p>
+      </div>
+
+      <div class="lightbox-actions">
+        <span class="lightbox-vote-placeholder" id="lightbox-vote-placeholder"></span>
+        <button type="button" class="btn-chip hidden" id="btn-lightbox-delete" style="border-color: var(--crimson); color: var(--crimson-dark);">
+          Elimina foto
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="config.js"></script>
+  <script src="db.js"></script>
+  <script src="photo.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
