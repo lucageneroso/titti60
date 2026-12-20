@@ -217,7 +217,8 @@
       back:config.facing||(backward?config.old:config.next),
       underlay:backward?config.old:null,direction:config.direction,start:backward?1:0});
     if(!state)return false;
-    animate(state,backward?0:1,config.duration||760);return true;
+    if(global.TITTI60_FX&&global.TITTI60_FX.pageRustle)global.TITTI60_FX.pageRustle();
+    animate(state,backward?0:1,config.duration||850);return true;
   }
   function beginDrag(config) {
     if(!enabled())return null;
@@ -231,6 +232,7 @@
     if(!state || current!==state)return;
     if(committed && state.direction>0 && state.under){state.under.remove();state.under=null;}
     var endpoint=state.direction<0?(committed?0:1):(committed?1:0);
+    if(committed&&global.TITTI60_FX&&global.TITTI60_FX.pageRustle)global.TITTI60_FX.pageRustle();
     animate(state,endpoint,Math.max(180,580*Math.abs(endpoint-state.p)));
   }
   // Make a visual, detached preview of a page that is not active yet (drag).
