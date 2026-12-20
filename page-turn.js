@@ -11,7 +11,7 @@
     p = clamp(p, 0, 1);
     var step = width / count, x = 0, z = 0, out = [];
     // The fold develops at the free edge and moves towards the spine.
-    var curl = Math.sin(Math.PI * p) * 1.65;
+    var curl = Math.sin(Math.PI * p) * 1.95;
     for (var i = 0; i < count; i++) {
       var t = (i + 0.5) / count;
       var angle = -Math.PI * p - curl * (t - 0.5);
@@ -176,7 +176,7 @@
     g.forEach(function(s,i){
       var strip=state.strips[i];
       strip.el.style.transform='translate3d('+s.x.toFixed(3)+'px,0,'+s.z.toFixed(3)+'px) rotateY('+s.angle.toFixed(5)+'rad)';
-      var shade=clamp(mid*(0.07 + 0.20*Math.pow(Math.sin(s.angle),2) + (1-i/state.count)*0.09),0,0.42);
+      var shade=clamp(mid*(0.06 + 0.25*Math.pow(Math.sin(s.angle),2) + (1-i/state.count)*0.10),0,0.42);
       strip.frontShade.style.opacity=shade.toFixed(3);
       strip.backShade.style.opacity=(shade*0.76).toFixed(3);
     });
@@ -239,13 +239,15 @@
   function ghost(node, page, ref) {
     if(!node || !ref)return null;
     var clone=node.cloneNode(true);
-    var mine=clone.querySelector('#panel-mine'), gallery=clone.querySelector('#panel-gallery');
+    var mine=clone.querySelector('#panel-mine'), gallery=clone.querySelector('#panel-gallery'), story=clone.querySelector('#panel-story');
     if(mine && gallery){
-      mine.classList.toggle('hidden',page==='gallery');
+      mine.classList.toggle('hidden',page!=='mine');
       gallery.classList.toggle('hidden',page!=='gallery');
+      if(story)story.classList.toggle('hidden',page!=='story');
       var mt=clone.querySelector('#tab-mine'), gt=clone.querySelector('#tab-gallery');
       if(mt)mt.classList.toggle('is-active',page!=='gallery');
       if(gt)gt.classList.toggle('is-active',page==='gallery');
+      var st=clone.querySelector('#tab-story');if(st)st.classList.toggle('is-active',page==='story');
     }
     if(global.innerWidth<=820){
       var tabs=clone.querySelector('.tabs');if(tabs)tabs.style.display='none';

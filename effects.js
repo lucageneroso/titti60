@@ -77,29 +77,96 @@
   }
 
   // Optional synthesized rustle, no remote sound assets or autoplay.
-  let context=null,sound=false;
-  function pageRustle(){
+  let context=null,sound=true,ambientMaster=null,ambientSources=[];
+  let resumeWork=null;
+  // Quiet, original synthesized wind and fireplace. No autoplay, no network,
+  // and stop all looping sources when the user turns ambience off.
+  function stopAmbience(){
+    ambientSources.forEach(n=>{try{n.stop();n.disconnect();}catch(e){}});ambientSources=[];
+    if(ambientMaster){try{ambientMaster.disconnect();}catch(e){}ambientMaster=null;}
+  }
+  function startAmbience(){
+    if(!context||context.state!=='running'||ambientMaster||!sound||document.hidden)return;
+    try{
+      const rate=context.sampleRate,t=context.currentTime;
+      ambientMaster=context.createGain();ambientMaster.gain.setValueAtTime(0,t);
+      ambientMaster.gain.linearRampToValueAtTime(.12,t+1.3);ambientMaster.connect(context.destination);
+      // A low-passed bed of air and a softly shifting filtered wind.
+      const wind=context.createBuffer(1,rate*6,rate), w=wind.getChannelData(0);let last=0;
+      for(let i=0;i<w.length;i++){last=.985*last+.015*(Math.random()*2-1);w[i]=last*(.66+.23*Math.sin(2*Math.PI*i/w.length));}
+      const ws=context.createBufferSource(),wf=context.createBiquadFilter();ws.buffer=wind;ws.loop=true;wf.type='lowpass';wf.frequency.value=480;
+      ws.connect(wf).connect(ambientMaster);ws.start();ambientSources.push(ws);
+      // Soft random transients imitate wood crackling, with a warm low rumble.
+      const fire=context.createBuffer(1,rate*8,rate), f=fire.getChannelData(0);let envelope=0,rumble=0;
+      for(let i=0;i<f.length;i++){
+        if(Math.random()<.00042)envelope=.13+Math.random()*.42;
+        envelope*=.991;const n=Math.random()*2-1;rumble=rumble*.996+n*.004;
+        f[i]=n*envelope*.34+rumble*.45;
+      }
+      const fs=context.createBufferSource(),ff=context.createBiquadFilter();fs.buffer=fire;fs.loop=true;ff.type='lowpass';ff.frequency.value=2300;
+      fs.connect(ff).connect(ambientMaster);fs.start();ambientSources.push(fs);
+    }catch(e){stopAmbience();}
+  }
+  // Audio is enabled by default. Unlock it on the first permitted user gesture;
+  // mobile browsers can refuse autoplay before a tap. The mute button stays usable.
+  function unlockAudio(){
+    if(!sound)return Promise.resolve(false);
+    const AC=window.AudioContext||window.webkitAudioContext;
+    if(!AC)return Promise.resolve(false);
+    try{
+      // Construction and resume happen immediately inside the actual gesture.
+      context=context||new AC();
+      if(context.state==='running'){startAmbience();return Promise.resolve(true);}
+      if(resumeWork){try{context.resume().catch(()=>{});}catch(_){}return resumeWork;}
+      resumeWork=context.resume().then(()=>{resumeWork=null;startAmbience();return context.state==='running';}).catch(()=>{resumeWork=null;return false;});
+      return resumeWork;
+    }catch(e){return Promise.resolve(false);}
+  }
+  function rustleNow(){
     if(!sound||!context||context.state!=='running')return;
     try{
-      const t=context.currentTime,len=Math.floor(context.sampleRate*.34);
+      const t=context.currentTime,len=Math.floor(context.sampleRate*.48);
       const buffer=context.createBuffer(1,len,context.sampleRate),data=buffer.getChannelData(0);
       for(let i=0;i<len;i++){const p=i/len;data[i]=(Math.random()*2-1)*Math.pow(Math.sin(Math.PI*p),1.6)*(.62+.38*Math.sin(p*32));}
       const source=context.createBufferSource(),filter=context.createBiquadFilter(),gain=context.createGain();
-      source.buffer=buffer;filter.type='bandpass';filter.frequency.setValueAtTime(1900,t);filter.frequency.exponentialRampToValueAtTime(650,t+.34);filter.Q.value=.7;
-      gain.gain.value=.09;source.connect(filter).connect(gain).connect(context.destination);source.start();
+      source.buffer=buffer;filter.type='bandpass';filter.frequency.setValueAtTime(1900,t);filter.frequency.exponentialRampToValueAtTime(650,t+.46);filter.Q.value=.7;
+      gain.gain.value=.085;source.connect(filter).connect(gain).connect(context.destination);source.start();
     }catch(e){}
+  }
+  function pageRustle(){
+    if(!sound)return;
+    if(context&&context.state==='running'){rustleNow();return;}
+    unlockAudio().then(ok=>{if(ok&&sound)rustleNow();});
   }
   function initSound(){
     const toggle=document.getElementById('book-sound');if(!toggle)return;
     const AC=window.AudioContext||window.webkitAudioContext;
     if(!AC){toggle.hidden=true;return;}
-    toggle.addEventListener('click',async function(){
-      if(sound){sound=false;}else{
-        try{context=context||new AC();await context.resume();sound=context.state==='running';}catch(e){sound=false;}
-      }
-      toggle.setAttribute('aria-pressed',String(sound));toggle.setAttribute('aria-label',sound?'Disattiva il suono delle pagine':'Attiva il suono delle pagine');
+    function label(){
+      toggle.setAttribute('aria-pressed',String(sound));
+      toggle.setAttribute('aria-label',sound?'Disattiva i suoni ambientali':'Attiva i suoni ambientali e il fruscio delle pagine');
       toggle.querySelector('.sound-state').textContent=sound?'on':'off';
-      if(sound)pageRustle();
+      toggle.title=sound?'Atmosfera attiva: il browser può richiedere il primo tocco.':'Atmosfera disattivata';
+    }
+    function onGesture(e){
+      if(e.target&&e.target.closest&&e.target.closest('#book-sound'))return;
+      if(sound&&(!context||context.state!=='running'))unlockAudio();
+    }
+    // A click is important on Safari, where pointerdown alone may be insufficient.
+    document.addEventListener('pointerdown',onGesture,{capture:true,passive:true});
+    document.addEventListener('click',onGesture,true);
+    document.addEventListener('keydown',onGesture,true);
+    toggle.addEventListener('click',async function(){
+      sound=!sound;label();
+      if(!sound){stopAmbience();return;}
+      if(await unlockAudio())rustleNow();
+    });
+    label();
+    // Try autoplay only where allowed. A first gesture retries the unlock.
+    unlockAudio();
+    document.addEventListener('visibilitychange',()=>{
+      if(document.hidden)stopAmbience();
+      else if(sound&&context)unlockAudio();
     });
   }
   window.TITTI60_FX = {burstVote:burstVote,pageRustle:pageRustle};

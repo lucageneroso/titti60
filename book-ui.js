@@ -13,6 +13,8 @@
     var albumPage = guestView && guestView.querySelector('.book-album-page');
     var mine = document.getElementById('tab-mine');
     var gallery = document.getElementById('tab-gallery');
+    var story = document.getElementById('tab-story');
+    var storyPanel = document.getElementById('panel-story');
     var name = document.getElementById('active-name');
     var title = document.getElementById('hero-title');
     var runningTitle = document.querySelector('.running-title');
@@ -26,13 +28,13 @@
     function goTop() { window.scrollTo({top:0,left:0,behavior:'auto'}); }
     function currentPage() {
       if(!guestView)return 'mine';
-      if(!isNarrow())return gallery && gallery.classList.contains('is-active')?'gallery':'mine';
+      if(!isNarrow())return guestView.getAttribute('data-mobile-page')==='story'&&story?'story':(gallery && gallery.classList.contains('is-active')?'gallery':'mine');
       return guestView.getAttribute('data-mobile-page')||'challenge';
     }
     function pageNode(page) {
       return isNarrow() && page==='challenge' ? challengePage : albumPage;
     }
-    function pageOrder() { return isNarrow()?['challenge','mine','gallery']:['mine','gallery']; }
+    function pageOrder() { var pages=isNarrow()?['challenge','mine','gallery']:['mine','gallery']; if(story)pages.push('story'); return pages; }
     function adjacent(direction) {
       var order=pageOrder(),i=order.indexOf(currentPage());
       return order[i+direction]||null;
@@ -58,6 +60,15 @@
     function markPage(page) {
       if(!guestView)return;
       guestView.setAttribute('data-mobile-page',page);
+      if(story&&storyPanel){
+        var isStory=page==='story';
+        storyPanel.classList.toggle('hidden',!isStory);
+        story.classList.toggle('is-active',isStory);
+        story.setAttribute('aria-selected',String(isStory));
+        if(gallery)gallery.setAttribute('aria-selected',String(page==='gallery'));
+        if(mine)mine.setAttribute('aria-selected',String(page==='mine'||page==='challenge'));
+        if(isStory&&window.TittiStory)window.TittiStory.show();
+      }
       document.querySelectorAll('.mobile-chapter-tab').forEach(function(b){
         if(b.getAttribute('data-book-page')===page)b.setAttribute('aria-current','page');
         else b.removeAttribute('aria-current');
@@ -69,7 +80,7 @@
       if(!isNarrow()&&page==='challenge')page='mine';
       internal=true;
       try{
-        if(page==='gallery' && gallery && !gallery.classList.contains('is-active'))gallery.click();
+        if((page==='gallery'||page==='story') && gallery && !gallery.classList.contains('is-active'))gallery.click();
         else if((page==='mine'||page==='challenge') && mine && !mine.classList.contains('is-active'))mine.click();
       }finally{internal=false;}
       markPage(page);
@@ -102,7 +113,7 @@
         c.hidden=!show;
         c.setAttribute('aria-hidden',String(!show));
         if(target){
-          var label={challenge:'La sfida',mine:'Le mie foto',gallery:'Galleria'}[target];
+          var label={challenge:'La sfida',mine:'Le mie foto',gallery:'Galleria',story:'La storia'}[target];
           c.setAttribute('aria-label',(direction>0?'Pagina successiva: ':'Pagina precedente: ')+label);
           c.title=(direction>0?'Sfoglia avanti: ':'Sfoglia indietro: ')+label;
         }
@@ -228,7 +239,7 @@
           navigate(page,true);
         },true);
       }
-      intercept(mine,'mine');intercept(gallery,'gallery');
+      intercept(mine,'mine');intercept(gallery,'gallery');intercept(story,'story');
       if(title&&runningTitle){
         var refreshTitle=function(){runningTitle.textContent=title.textContent;};
         refreshTitle();
@@ -248,7 +259,7 @@
       },true);
       if(narrow&&narrow.addEventListener)narrow.addEventListener('change',function(){
         if(fx)fx.finish();if(gesture)gesture=null;
-        markPage(isNarrow()?(guestView.getAttribute('data-mobile-page')||'challenge'):(gallery&&gallery.classList.contains('is-active')?'gallery':'mine'));
+        markPage(isNarrow()?(guestView.getAttribute('data-mobile-page')||'challenge'):(guestView.getAttribute('data-mobile-page')==='story'&&story?'story':(gallery&&gallery.classList.contains('is-active')?'gallery':'mine')));
       });
     }
     refresh();refreshName();

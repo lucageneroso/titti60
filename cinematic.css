@@ -1,0 +1,220 @@
+/* Ingresso cinematografico: dalla stanza al libro, dal libro alla pagina. */
+.cinematic-theme .closed-book{
+  position:fixed;inset:0;display:grid;place-items:center;overflow:hidden;padding:14px;
+  background:#1b100d;isolation:isolate;opacity:1;transition:none;
+}
+.cinematic-theme .closed-book.hidden{display:none!important}
+.cinema-room{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none;}
+.cinema-far-room,.cinema-near-room,.cinema-light,.cinema-vignette{position:absolute;inset:0;}
+.cinema-far-room{
+  background:#261710 url('assets/intro-wide.webp') center center/cover no-repeat;
+  transform-origin:50% 65%;transform:scale(1.005);
+  will-change:transform,opacity;
+}
+.cinema-near-room{
+  background:#21140f url('assets/ambient-scene.webp') center 61%/cover no-repeat;
+  transform:scale(1.25);opacity:0;will-change:transform,opacity;
+}
+.cinema-light{
+  background:radial-gradient(ellipse at 9% 47%,#ffb35b30,transparent 37%),radial-gradient(ellipse at 87% 14%,#91c7fa17,transparent 32%);
+  mix-blend-mode:screen;animation:fire-breath 6s ease infinite;
+}
+.cinema-vignette{background:radial-gradient(ellipse at 50% 57%,transparent 35%,#150c086b 100%)}
+.cinema-arrival{
+  position:absolute;bottom:clamp(22px,6svh,64px);left:50%;transform:translateX(-50%);width:min(90%,650px);
+  text-align:center;color:#fff0d4;text-shadow:0 2px 6px #100906,0 6px 25px #0e0805;z-index:2;
+  transition:opacity .4s ease,transform .6s ease;
+}
+.cinema-date{font:600 .76rem/1.5 var(--reading);letter-spacing:.18em;text-transform:uppercase;margin:0;}
+.cinema-title{
+  font:700 clamp(1.7rem,3.8vw,3rem)/1.08 var(--display);letter-spacing:-.02em;margin:5px 0 12px;color:#ffe8b9;text-wrap:balance;
+}
+.cinema-approach{
+  min-height:48px;display:inline-flex;align-items:center;gap:14px;padding:8px 22px;
+  border:1px solid #d5b67c;border-radius:4px;background:#391d18ce;color:#ffeac4;
+  font:600 1.18rem/1.2 var(--display);box-shadow:0 4px 18px #130a085e,inset 0 0 0 3px #d5b67c24;cursor:pointer;
+}
+.cinema-approach span{font-size:1.55rem;line-height:1}
+.cinema-approach:hover{background:#622b2b;}
+.cinema-approach:focus-visible{outline:2px solid #e8c98d;outline-offset:3px}
+.cinematic-theme .closed-scene{
+  width:min(440px,81vw,calc((100svh - 36px)*.68));aspect-ratio:2/3;
+  transform-style:preserve-3d;perspective:1600px;isolation:isolate;
+  filter:drop-shadow(0 26px 26px #100703c2);
+  opacity:0;visibility:hidden;transform:translate3d(0,11vh,0) rotateX(37deg) rotateZ(-3.2deg) scale(.73);
+}
+.cinematic-theme .closed-book.is-distant .closed-scene{pointer-events:none}
+.cinematic-theme .closed-book.is-approaching .cinema-far-room{animation:dolly-in 2.8s cubic-bezier(.36,.04,.22,1) both;}
+.cinematic-theme .closed-book.is-approaching .cinema-near-room{animation:near-in 2.8s cubic-bezier(.2,.48,.23,1) both}
+.cinematic-theme .closed-book.is-approaching .cinema-arrival{opacity:0;transform:translate(-50%,10px);pointer-events:none}
+.cinematic-theme .closed-book.is-approaching .closed-scene{
+  visibility:visible;pointer-events:none;animation:book-approach 2.8s cubic-bezier(.24,.5,.21,1) both;
+}
+@keyframes dolly-in{
+  0%{transform:scale(1.005);opacity:1}50%{transform:scale(1.48);opacity:1}
+  74%{transform:scale(2.07);opacity:.88}100%{transform:scale(2.5);opacity:0}
+}
+@keyframes near-in{0%,52%{opacity:0;transform:scale(1.13)}100%{opacity:1;transform:scale(1.25)}}
+@keyframes book-approach{
+  0%,48%{opacity:0;transform:translate3d(0,11vh,0) rotateX(48deg) rotateZ(-5deg) scale(.58)}
+  60%{opacity:.30;transform:translate3d(0,8vh,0) rotateX(38deg) rotateZ(-4deg) scale(.73)}
+  78%{opacity:1;transform:translate3d(0,2.4vh,0) rotateX(15deg) rotateZ(-1.6deg) scale(.94)}
+  100%{opacity:1;transform:translate3d(0,0,0) rotateX(0) rotateZ(0) scale(1)}
+}
+.cinematic-theme .closed-book.is-near .cinema-far-room{opacity:0;transform:scale(2.5);}
+.cinematic-theme .closed-book.is-near .cinema-near-room{opacity:1;}
+.cinematic-theme .closed-book.is-near .cinema-arrival{visibility:hidden;opacity:0;pointer-events:none;}
+.cinematic-theme .closed-book.is-near .closed-scene{opacity:1;visibility:visible;transform:none;}
+.cinematic-theme .closed-book-pages{
+  inset:1.3% -1.7% .4% 2.7%;border-radius:8px;
+  border:1px solid #765130;
+  background:repeating-linear-gradient(90deg,#907041 0 1px,#dbc08d 1px 3px,#f8e0b0 3px 4px,#ae8c55 4px 5px);
+  box-shadow:0 7px 0 #4e1622,0 11px 8px #170804;
+}
+.closed-first-leaf{
+  position:absolute;inset:1.5% 2.3% 3.5% 2%;border-radius:5px;
+  background:radial-gradient(ellipse at 55% 40%,#fff3d4c7,transparent 85%),url('assets/carta.webp') center/cover;
+  border:1px solid #bd9a57;box-shadow:inset 4px 0 11px #79552c64,0 2px 0 #c7a46d;display:grid;place-items:center;color:#8e713f;
+}
+.closed-first-leaf::before{content:"";position:absolute;inset:5%;border:1px solid #b599607e;outline:1px solid #e6d0a6;outline-offset:4px;}
+.closed-first-leaf span{font:400 3.8rem/1 Georgia,serif;color:#8b6a36;opacity:.76;}
+.cinematic-theme .cover-front{
+  background:transparent!important;box-shadow:none;border:0;outline:none;
+  transform-origin:2.5% 50%;transform-style:preserve-3d;
+  isolation:auto;backface-visibility:visible;
+}
+.cinematic-theme .cover-front::before{
+  content:"";position:absolute;inset:0;z-index:-1;border-radius:8px;
+  background:#651d2c url('assets/copertina.webp') center/100% 100% no-repeat;
+  backface-visibility:hidden;transform:translateZ(.7px);
+  box-shadow:inset 0 0 0 1px #e3b46e7a,inset 0 0 0 5px #36101644,0 5px 12px #20090f60;
+}
+.cinematic-theme .cover-front::after{
+  content:"";position:absolute;inset:0;border-radius:8px;z-index:-1;
+  background:linear-gradient(90deg,#b99a69,#eed8ad 3%,#faeccf 12%,#f2dfb6 90%,#b89563),url('assets/carta.webp');
+  border:4px solid #5b222d;box-shadow:inset 0 0 0 2px #c19b5c,inset 0 0 0 7px #c6a67450;
+  backface-visibility:hidden;transform:rotateY(180deg) translateZ(.7px);animation:none;opacity:1;
+}
+.cinematic-theme .cover-front .cover-inner{position:relative;backface-visibility:hidden;transform:translateZ(1.1px)}
+.cinematic-theme .cover-front:focus-visible{outline:3px solid #e8c98d;outline-offset:7px}
+.cinematic-theme .cover-front:disabled{cursor:default}
+.cinematic-theme .cover-action{position:relative;transition:box-shadow .3s ease}
+.cinematic-theme .cover-front:not(:disabled):hover .cover-action{box-shadow:0 0 20px #e7bd6765,inset 0 0 0 2px #ddbb6340;}
+/* The book opens on its spine, into the already loaded live pages. */
+.cinematic-theme .closed-book.is-opening{
+  pointer-events:none;background:transparent;
+}
+.cinematic-theme .closed-book.is-opening .cinema-room{animation:room-away 1.65s both;}
+.cinematic-theme .closed-book.is-opening .closed-scene{animation:opening-departure 1.65s cubic-bezier(.3,.08,.23,1) both;visibility:visible;}
+.cinematic-theme .closed-book.is-opening .cover-front{animation:hinge-opening 1.65s cubic-bezier(.28,.03,.24,1) both;}
+.cinematic-theme .closed-book.is-opening .closed-book-pages{animation:leaf-away 1.65s both;}
+.cinematic-theme.cover-opening .book-stage{animation:live-book-in 1.65s cubic-bezier(.21,.56,.27,1) both;visibility:visible}
+@keyframes room-away{0%,22%{opacity:1}80%,100%{opacity:0}}
+@keyframes opening-departure{
+  0%{opacity:1;transform:translateX(0) scale(1)}
+  31%{opacity:1;transform:translateX(24%) scale(1.035)}
+  70%{opacity:.92;transform:translateX(38%) scale(1.10)}
+  100%{opacity:0;transform:translateX(44%) scale(1.13)}
+}
+@keyframes hinge-opening{0%{transform:rotateY(0)}20%{transform:rotateY(-13deg)}46%{transform:rotateY(-72deg)}76%{transform:rotateY(-143deg)}100%{transform:rotateY(-176deg)}}
+@keyframes leaf-away{0%,54%{opacity:1}100%{opacity:0}}
+@keyframes live-book-in{0%,35%{opacity:0}100%{opacity:1}}
+/* Four real-looking archival gold photo corners. Mounted images remain clickable. */
+.cinematic-theme .photo-thumb-wrap::before,.cinematic-theme .photo-thumb-wrap::after,
+.cinematic-theme .gallery-tile::before,.cinematic-theme .gallery-tile::after,.cinematic-theme .story-print::before,.cinematic-theme .story-print::after{display:none}
+.photo-mounts{position:absolute;inset:0;pointer-events:none;z-index:4;}
+.photo-mounts i{
+  position:absolute;width:18px;height:18px;
+  background:linear-gradient(135deg,#815829 2%,#d1a85b 32%,#f6df9e 48%,#ad8543 52%,#755028 100%);
+  clip-path:polygon(0 0,100% 0,0 100%);filter:drop-shadow(0 1px 1px #39230c80);
+}
+.photo-mounts i:nth-child(1){left:0;top:0;}
+.photo-mounts i:nth-child(2){right:0;top:0;transform:rotate(90deg);}
+.photo-mounts i:nth-child(3){right:0;bottom:0;transform:rotate(180deg);}
+.photo-mounts i:nth-child(4){left:0;bottom:0;transform:rotate(270deg);}
+.cinematic-theme .gallery-tile>.photo-mounts{inset:8px 8px 29px;}
+.cinematic-theme .photo-tile{background:linear-gradient(135deg,#fff8e6 0%,#f5e8ce 80%,#e0cba3 100%);padding:9px 9px 4px;box-shadow:3px 5px 8px #593a2149;}
+.cinematic-theme .photo-thumb-wrap{overflow:hidden;}
+.cinematic-theme .photo-thumb-wrap img{transition:filter .25s ease,opacity .18s ease;filter:contrast(.97) saturate(.94);}
+.cinematic-theme .photo-tile:nth-child(odd){transform:rotate(-.6deg)}
+.cinematic-theme .photo-tile:nth-child(even){transform:rotate(.45deg)}
+.cinematic-theme .photo-tile{animation:none}
+.cinematic-theme .photo-tile.memory-slot .photo-thumb-wrap{
+  background:repeating-linear-gradient(0deg,#a4854d12 0 1px,transparent 1px 7px),#e2cb9e;
+}
+.cinematic-theme .photo-tile.memory-slot .photo-thumb-wrap img{opacity:0}
+.cinematic-theme .photo-tile.memory-slot .photo-mounts{opacity:0}
+.cinematic-theme .photo-tile.memory-secured .photo-mounts i{animation:mount-click .4s cubic-bezier(.28,.68,.26,1) both;}
+.cinematic-theme .photo-tile.memory-secured .photo-mounts i:nth-child(2){animation-delay:.11s}
+.cinematic-theme .photo-tile.memory-secured .photo-mounts i:nth-child(3){animation-delay:.20s}
+.cinematic-theme .photo-tile.memory-secured .photo-mounts i:nth-child(4){animation-delay:.29s}
+@keyframes mount-click{0%{opacity:0;scale:1.75}58%{opacity:1;scale:.91}100%{opacity:1;scale:1}}
+.story-frame{display:block;position:relative;}
+.story-frame .photo-mounts i{width:15px;height:15px}
+.memory-flight{
+  position:fixed;pointer-events:none;z-index:46;display:block;
+  padding:7px;background:linear-gradient(130deg,#fff9e8,#e8d5b1);
+  border:1px solid #b89a65;box-shadow:0 18px 38px #21120981;transform-origin:center center;
+  will-change:transform,opacity;overflow:visible;
+}
+.memory-flight img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none;}
+.memory-trail{
+  position:fixed;pointer-events:none;width:4px;height:4px;z-index:45;border-radius:50%;
+  background:#fff0a0;box-shadow:0 0 7px #ffd26b,0 0 15px #f0ad3b;
+  animation:trail-fade .74s linear both;
+}
+@keyframes trail-fade{0%{opacity:.15;scale:.5}18%{opacity:1;scale:1}100%{opacity:0;scale:.12}}
+.memory-contact{position:fixed;pointer-events:none;z-index:45;box-shadow:0 0 24px #e9b55b9e;outline:1px solid #e9bd6799;animation:contact-glow .8s ease-out both;}
+@keyframes contact-glow{0%{opacity:.9;scale:.99}100%{opacity:0;scale:1.05}}
+@media(max-width:820px){
+  .cinema-far-room{background-image:url('assets/intro-portrait.webp');background-position:center 55%;transform-origin:50% 65%}
+  .cinema-near-room{background-position:63% center;transform:scale(1.13)}
+  .cinema-arrival{bottom:max(28px,6svh);width:92%}
+  .cinema-title{font-size:clamp(1.75rem,8vw,2.6rem);}
+  .cinema-date{font-size:.68rem}
+  .cinema-approach{min-height:50px}
+  .cinematic-theme .closed-scene{width:min(385px,85vw,calc((100svh - 34px)*.68));}
+  @keyframes opening-departure{0%{opacity:1;transform:translateX(0) scale(1)}36%{opacity:1;transform:translateX(6%) scale(1.025)}100%{opacity:0;transform:translateX(-10%) scale(1.05)}}
+  .photo-mounts i{width:15px;height:15px;}
+}
+@media(max-height:500px){
+  .cinema-arrival{bottom:11px}
+  .cinema-title{font-size:1.5rem;margin:3px 0}
+  .cinema-approach{min-height:36px;font-size:1rem}
+}
+@media(prefers-reduced-motion:reduce){
+  .cinematic-theme .closed-book .cinema-room,.cinematic-theme .closed-book .closed-scene,.cinematic-theme .closed-book .cover-front,.cinematic-theme .closed-book .closed-book-pages,.cinematic-theme.cover-opening .book-stage,.cinema-light,.memory-contact,.memory-trail{
+    animation:none!important;transition:none!important;
+  }
+  .cinematic-theme .closed-book.is-near .closed-scene{opacity:1;visibility:visible;transform:none;}
+  .cinematic-theme .photo-tile.memory-secured .photo-mounts i{animation:none!important}
+}
+@media print{.cinema-room,.memory-flight,.memory-contact,.memory-trail{display:none!important}}
+.cinematic-theme .cover-front{z-index:2}
+.cinematic-theme .cover-front::before,.cinematic-theme .cover-front::after{z-index:0}
+.cinematic-theme .cover-front .cover-inner{z-index:1}
+/* Keep the book itself unobscured in the establishing shot. */
+.cinematic-theme .cinema-arrival{
+  inset:0;width:100%;left:0;bottom:0;transform:none;pointer-events:none;
+  background:linear-gradient(180deg,#100b0870 0%,transparent 25%,transparent 82%,#100b0856 100%);
+}
+.cinematic-theme .cinema-arrival .cinema-date{
+  position:absolute;top:clamp(20px,5.6svh,59px);left:50%;transform:translateX(-50%);white-space:nowrap;
+}
+.cinematic-theme .cinema-arrival .cinema-title{
+  position:absolute;top:clamp(40px,8.5svh,86px);left:50%;transform:translateX(-50%);width:min(90%,650px);
+}
+.cinematic-theme .cinema-arrival .cinema-approach{
+  position:absolute;bottom:clamp(20px,4.2svh,43px);left:50%;transform:translateX(-50%);white-space:nowrap;pointer-events:auto;
+}
+.cinematic-theme .closed-book.is-approaching .cinema-arrival{transform:none;}
+.cinematic-theme .closed-book.is-approaching .cinema-approach,.cinematic-theme .closed-book.is-near .cinema-approach{pointer-events:none;}
+@media(max-width:820px){
+  .cinematic-theme .cinema-arrival .cinema-date{top:clamp(20px,6svh,48px)}
+  .cinematic-theme .cinema-arrival .cinema-title{top:clamp(39px,9svh,75px)}
+}
+
+/* A preloaded first shot is visible from the first paint. The script removes this class. */
+html.cinema-boot body.cinematic-theme .book-stage{visibility:hidden}
+html.cinema-boot body.cinematic-theme .closed-book.hidden{display:grid!important}
+html.cinema-boot body.cinematic-theme .closed-book .closed-scene{visibility:hidden;opacity:0}

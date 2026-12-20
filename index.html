@@ -5,18 +5,45 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#25382f">
   <title>Titti, 60 anni in versi e scatti</title>
+  <script>
+    (function(){
+      var first=true;
+      try{first=sessionStorage.getItem('titti60_cover_seen_cinema_20261220')!=='yes';}catch(_){}
+      if(first){
+        document.documentElement.classList.add('cinema-boot');
+        // If a script cannot load, never block access to the actual website.
+        setTimeout(function(){document.documentElement.classList.remove('cinema-boot');},8000);
+      }
+    })();
+  </script>
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="apple-touch-icon" href="favicon.svg">
   <link rel="manifest" href="manifest.json">
-  <link rel="preload" href="assets/frontespizio.webp" as="image">
+  <link rel="preload" href="assets/intro-wide.webp" as="image" media="(min-width: 821px)" fetchpriority="high">
+  <link rel="preload" href="assets/intro-portrait.webp" as="image" media="(max-width: 820px)" fetchpriority="high">
+  <link rel="preload" href="assets/copertina.webp" as="image">
   <link rel="preload" href="assets/cormorant-regular.woff" as="font" type="font/woff" crossorigin>
-  <link rel="stylesheet" href="styles.css">
-  <link rel="stylesheet" href="book.css?v=20261220-incantato">
+  <link rel="stylesheet" href="styles.css?v=20261220-cinematografico-final">
+  <link rel="stylesheet" href="book.css?v=20261220-cinematografico-final">
+  <link rel="stylesheet" href="immersive.css?v=20261220-cinematografico-final">
+  <link rel="stylesheet" href="cinematic.css?v=20261220-cinematografico-final">
 </head>
-<body class="guest book-theme">
+<body class="guest book-theme immersive-theme cinematic-theme">
+  <div class="winter-scene" aria-hidden="true"><div class="winter-landscape"></div><div class="winter-lantern-light"></div><div class="winter-vignette"></div></div>
   <section id="closed-book" class="closed-book hidden" role="dialog" aria-modal="true" aria-labelledby="closed-title">
+    <div class="cinema-room" aria-hidden="true">
+      <div class="cinema-far-room"></div>
+      <div class="cinema-near-room"></div>
+      <div class="cinema-light"></div>
+      <div class="cinema-vignette"></div>
+    </div>
+    <div class="cinema-arrival">
+      <p class="cinema-date">28 dicembre 2026</p>
+      <p class="cinema-title">Titti, 60 anni in versi e scatti</p>
+      <button type="button" class="cinema-approach" id="approach-book">Avvicinati al libro <span aria-hidden="true">›</span></button>
+    </div>
     <div class="closed-scene">
-      <div class="closed-book-pages" aria-hidden="true"></div>
+      <div class="closed-book-pages" aria-hidden="true"><div class="closed-first-leaf"><span>❦</span></div></div>
       <button type="button" class="cover-front" id="open-cover" aria-label="Apri il libro della festa">
         <span class="cover-inner">
           <span class="cover-date">28 dicembre 2026</span>
@@ -180,6 +207,7 @@
         <button type="button" class="mobile-chapter-tab" data-book-page="challenge" aria-current="page">La sfida</button>
         <button type="button" class="mobile-chapter-tab" data-book-page="mine">Le mie foto</button>
         <button type="button" class="mobile-chapter-tab" data-book-page="gallery">Galleria</button>
+        <button type="button" class="mobile-chapter-tab" data-book-page="story">La storia</button>
       </nav>
       <div id="main-alert" class="alert alert-info book-spread-alert hidden" role="status"></div>
       <div class="book-page book-left book-challenge-page">
@@ -229,6 +257,7 @@
         <button type="button" class="tab-btn" id="tab-gallery" role="tab" aria-selected="false">
           Galleria
         </button>
+        <button type="button" class="tab-btn story-tab" id="tab-story" role="tab" aria-selected="false">La storia</button>
       </nav>
 
       <!-- Pannello: Le mie foto -->
@@ -328,11 +357,22 @@
           <div id="gallery-grid" class="gallery-grid hidden"></div>
         </section>
       </div>
+      <section id="panel-story" class="story-chapter hidden" aria-labelledby="story-title">
+        <p class="story-kicker">Il nostro ultimo capitolo</p>
+        <h2 class="album-title" id="story-title">La storia che abbiamo scritto insieme</h2>
+        <div class="floral-rule album-divider" aria-hidden="true"><span>❧</span><i></i><span>❧</span></div>
+        <p class="story-intro">Un sorriso, un momento, una fotografia alla volta. I ricordi di tutti gli invitati, raccolti qui.</p>
+        <div class="story-tally" id="story-count" role="status">I ricordi della festa</div>
+        <p class="placeholder-box" id="story-empty">La storia deve ancora essere scritta. La prima fotografia farà nascere il primo ricordo.</p>
+        <div id="story-grid" class="story-grid"></div>
+        <button type="button" class="btn btn-outline story-more hidden" id="story-more">Altri ricordi</button>
+        <div class="story-end-mark" aria-hidden="true">❦</div>
+      </section>
       </div>
     </section>
 
     </main>
-    <footer class="book-colophon"><span>Con affetto, per i 60 anni di Cristiana</span><button type="button" class="sound-toggle cover-reopen" id="reopen-cover">Copertina</button><button type="button" id="book-sound" class="sound-toggle" aria-pressed="false" aria-label="Attiva il suono delle pagine"><span aria-hidden="true">♫</span> Suono <span class="sound-state">off</span></button></footer>
+    <footer class="book-colophon"><span>Con affetto, per i 60 anni di Cristiana</span><button type="button" class="sound-toggle cover-reopen" id="reopen-cover">Copertina</button><button type="button" id="book-sound" class="sound-toggle" aria-pressed="true" aria-label="Disattiva i suoni ambientali"><span aria-hidden="true">♫</span> Atmosfera <span class="sound-state">on</span></button></footer>
   </div>
 
   <!-- Finestra cambia / aggiungi partecipante -->
@@ -391,13 +431,14 @@
     </div>
   </div>
 
-  <script src="config.js"></script>
-  <script src="db.js"></script>
-  <script src="photo.js"></script>
-  <script src="app.js"></script>
-  <script src="effects.js?v=20261220-incantato" defer></script>
-  <script src="page-turn.js?v=20261220-incantato" defer></script>
-  <script src="book-ui.js" defer></script>
-  <script src="cover.js?v=20261220" defer></script>
+  <script src="config.js?v=20261220-cinematografico-final"></script>
+  <script src="db.js?v=20261220-cinematografico-final"></script>
+  <script src="photo.js?v=20261220-cinematografico-final"></script>
+  <script src="immersive.js?v=20261220-cinematografico-final"></script>
+  <script src="app.js?v=20261220-cinematografico-final"></script>
+  <script src="effects.js?v=20261220-cinematografico-final" defer></script>
+  <script src="page-turn.js?v=20261220-cinematografico-final" defer></script>
+  <script src="book-ui.js?v=20261220-cinematografico-final" defer></script>
+  <script src="cover.js?v=20261220-cinematografico-final" defer></script>
 </body>
 </html>

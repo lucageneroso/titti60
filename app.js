@@ -1097,6 +1097,8 @@
     mine.forEach(function (item) {
       const tile = document.createElement('article');
       tile.className = 'photo-tile';
+      tile.dataset.memoryId = item.id;
+      tile.dataset.memoryStatus = item.status;
 
       const wrap = document.createElement('div');
       wrap.className = 'photo-thumb-wrap' + (item.status === 'sent' ? ' is-clickable' : '');
@@ -1382,6 +1384,15 @@
   }
 
   function renderGalleryGrid() {
+    // The final chapter is a visual view of the same visible gallery; no new API or voting logic.
+    if (window.TittiStory) {
+      try {
+        window.TittiStory.update(state.galleryItems, state.galleryThumbs, function (id) {
+          const index = state.galleryItems.findIndex(function (item) {return item.id === id;});
+          if (index >= 0) openLightbox(state.galleryItems, index);
+        });
+      } catch (_) { /* A visual effect must never block the gallery. */ }
+    }
     const items = getFilteredGalleryItems();
     el.galleryCountText.textContent = items.length === 1 ? '1 foto' : items.length + ' foto';
     el.tabGallery.textContent = state.galleryItems.length > 0

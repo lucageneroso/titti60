@@ -1,0 +1,440 @@
+/*
+ * Titti 60 — Edizione d'inverno
+ * Strato grafico. Gli ID e la logica di app.js/admin.js non cambiano.
+ * Tipografia locale per non dipendere da Google Fonts durante la festa.
+ */
+@font-face {
+  font-family: 'Cormorant Garamond';
+  src: url('assets/cormorant-regular.woff') format('woff');
+  font-style: normal; font-weight: 400; font-display: swap;
+}
+@font-face {
+  font-family: 'Cormorant Garamond';
+  src: url('assets/cormorant-bold.woff') format('woff');
+  font-style: normal; font-weight: 600 900; font-display: swap;
+}
+@font-face {
+  font-family: 'Titti Text';
+  src: url('assets/lora-regular.woff') format('woff');
+  font-style: normal; font-weight: 400; font-display: swap;
+}
+@font-face {
+  font-family: 'Titti Text';
+  src: url('assets/lora-bold.woff') format('woff');
+  font-style: normal; font-weight: 600 900; font-display: swap;
+}
+@font-face {
+  font-family: 'Titti Text';
+  src: url('assets/lora-italic.woff') format('woff');
+  font-style: italic; font-weight: 400; font-display: swap;
+}
+
+:root {
+  --crimson: #773746;
+  --crimson-dark: #552431;
+  --crimson-bright: #954858;
+  --crimson-soft: #f3e7e8;
+  --forest: #355648;
+  --forest-deep: #24372f;
+  --forest-dark: #2b4439;
+  --forest-soft: #e8eee8;
+  --gold: #a98651;
+  --gold-light: #e6d1a3;
+  --gold-soft: #f2eade;
+  --cream: #f6f2e9;
+  --cream-warm: #efe7d9;
+  --cream-card: #fffcf6;
+  --ink: #342d29;
+  --muted: #696058;
+  --line: #ded3c1;
+  --shadow: 0 12px 40px rgba(61, 43, 26, .08), 0 2px 6px rgba(61,43,26,.05);
+  --shadow-soft: 0 5px 16px rgba(61,43,26,.06);
+  --radius: 10px;
+  --display: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+  --reading: 'Titti Text', Georgia, 'Times New Roman', serif;
+  --control: system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+html, body {
+  font-family: var(--reading);
+  line-height: 1.6;
+  background: var(--cream);
+  font-size: 16px;
+}
+body {
+  background:
+    radial-gradient(ellipse at 12% 35%, #fffaf1 0%, transparent 46%),
+    radial-gradient(ellipse at 98% 90%, #e8e4d7 0%, transparent 48%),
+    linear-gradient(180deg, #f8f4ec 0%, #f0e9dd 100%);
+  background-attachment: fixed;
+  overflow-x: clip;
+}
+body::before {
+  /* Trama appena percettibile di carta, senza righe dietro al testo. */
+  background: repeating-linear-gradient(45deg, rgba(97,78,50,.018) 0 1px, transparent 1px 5px);
+  opacity: .7;
+}
+
+/* Fotografia di copertina e filetto come una rilegatura. */
+.hero {
+  isolation: isolate;
+  width: min(1320px, calc(100% - 48px));
+  min-height: 420px;
+  margin: 24px auto 0;
+  display: flex;
+  align-items: center;
+  text-align: left;
+  padding: 46px clamp(36px, 6vw, 94px) 60px;
+  color: #fffaf0;
+  background: #222b23 url('assets/inverno.webp') right 55% / auto 135% no-repeat;
+  border-radius: 12px;
+  box-shadow: 0 12px 38px #251d1922;
+  overflow: hidden;
+}
+.hero::before {
+  inset: 12px;
+  z-index: 3;
+  border: 1px solid #e6d1a35c;
+  border-radius: 6px;
+}
+.hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(90deg, #202a23 0%, #202a23ee 18%, #202a23ae 36%, #202a2336 56%, #202a2300 72%);
+}
+.hero-copy {
+  position: relative;
+  z-index: 2;
+  max-width: 46%;
+}
+.hero-eyebrow {
+  color: #ead9b5;
+  font: 500 .78rem/1.5 var(--control);
+  letter-spacing: .22em;
+  margin-bottom: 15px;
+}
+.hero-title {
+  color: #fffaf0;
+  max-width: 12.5ch;
+  font: 400 clamp(3rem, 5.3vw, 5.1rem)/.98 var(--display);
+  letter-spacing: -.025em;
+  text-shadow: 0 3px 20px #0005;
+  margin: 0;
+  text-wrap: balance;
+}
+.hero-subtitle {
+  margin: 20px 0 0;
+  max-width: 34ch;
+  font: italic 400 clamp(.98rem, 1.35vw, 1.12rem)/1.5 var(--reading);
+  color: #f0e7d5;
+}
+.hero-flourish {
+  display: flex;
+  align-items: center;
+  color: #d7bc89;
+  gap: 8px;
+  margin-top: 21px;
+  width: 108px;
+}
+.hero-flourish::before, .hero-flourish::after {
+  content: '';
+  height: 1px;
+  flex: 1 1 35px;
+  background: currentColor;
+  opacity: .7;
+}
+.hero-flourish span { font-size: .75rem; line-height: 1; }
+
+/* La neve resta nella copertina, mai sopra i pulsanti e le foto. */
+.snow-layer {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  overflow: hidden;
+  --snow-travel: 480px;
+}
+.snowflake {
+  box-shadow: none;
+  background: #fff9ec;
+  filter: blur(.5px);
+  animation-name: winter-drift;
+}
+.snowflake.is-gold { background: #ffedc8; box-shadow: none; }
+@keyframes winter-drift {
+  0% { transform: translate3d(0, -10px, 0); }
+  50% { transform: translate3d(var(--drift), calc(var(--snow-travel) / 2), 0); }
+  100% { transform: translate3d(0, var(--snow-travel), 0); }
+}
+
+/* Pagine interne: precisione e spazio, come un album di famiglia. */
+.container {
+  max-width: 600px;
+  padding: 0 18px calc(38px + env(safe-area-inset-bottom, 0px));
+  margin: -38px auto 0;
+}
+.card {
+  padding: 26px 28px;
+  border-radius: var(--radius);
+  background: var(--cream-card);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+  margin-bottom: 18px;
+}
+.card-notebook {
+  border-top: 1px solid var(--line);
+  background: linear-gradient(130deg, #fffcf6 76%, #f7efe0 100%);
+}
+.card-notebook::after {
+  inset: 6px;
+  border-color: #b3935f2d;
+  border-radius: 6px;
+}
+.card-title {
+  font: 700 clamp(1.75rem, 3vw, 2.15rem)/1.06 var(--display);
+  color: var(--forest-deep);
+  letter-spacing: -.012em;
+  margin: 0 0 10px;
+}
+.card-text { font-size: .95rem; line-height: 1.6; margin-bottom: 21px; }
+#view-code, #view-entry, #view-confirm, #admin-view-login { padding: 30px 34px 32px; }
+#view-code > .card-title, #view-entry > .card-title, #view-confirm > .card-title, #admin-view-login > .card-title {
+  margin-bottom: 12px;
+  padding-bottom: 13px;
+  border-bottom: 1px solid var(--line);
+}
+#view-code .card-text, #view-entry .card-text, #view-confirm .card-text { margin-bottom: 21px; }
+.loading-box { padding: 35px 20px; }
+
+.field { margin-bottom: 16px; }
+.field label { font-size: .86rem; font-weight: 650; color: var(--forest-deep); margin-bottom: 7px; }
+.field input[type="text"], .field input[type="password"] {
+  min-height: 49px;
+  border: 1px solid #cfc4b2;
+  border-radius: 6px;
+  background: #fffefa;
+  padding: 11px 13px;
+  font-size: 1rem;
+}
+.field input::placeholder { color: #84796e; opacity: 1; }
+.field input:focus { border-color: var(--crimson); box-shadow: 0 0 0 3px #77374620; }
+.field-hint { font-size: .82rem; line-height: 1.45; }
+.group-option-face {
+  border-radius: 6px;
+  border: 1px solid #cfc4b2;
+  min-height: 69px;
+  font-weight: 650;
+}
+.group-option input:checked + .group-option-face {
+  border-color: var(--forest);
+  background: var(--forest-soft);
+  box-shadow: inset 0 0 0 1px var(--forest);
+}
+.group-option input:focus-visible + .group-option-face { outline: 2px solid var(--forest); outline-offset: 3px; }
+
+.btn {
+  min-height: 50px;
+  border-radius: 6px;
+  font-size: .97rem;
+  font-weight: 650;
+  letter-spacing: .01em;
+}
+.btn-primary {
+  background: var(--crimson);
+  color: #fffaf7;
+  box-shadow: 0 4px 12px #77374624;
+}
+.btn-primary:hover:not(:disabled) { background: var(--crimson-dark); box-shadow: 0 5px 14px #77374630; }
+.btn-forest { background: var(--forest); color: #fffaf2; box-shadow: 0 4px 12px #24372f22; }
+.btn-forest:hover:not(:disabled) { background: var(--forest-deep); box-shadow: 0 5px 14px #24372f30; }
+.btn-outline, .btn-ghost { border-width: 1px; }
+.btn-chip {
+  min-height: 44px;
+  border: 1px solid #b2b9ae;
+  background: #fffdf8;
+  font-size: .84rem;
+  font-weight: 600;
+}
+.btn-chip:hover:not(:disabled) { background: var(--forest-soft); }
+button:focus-visible, .btn-upload:focus-within, .filter-pill:focus-visible, .tab-btn:focus-visible {
+  outline: 2px solid var(--crimson);
+  outline-offset: 3px;
+}
+.upload-actions:has(#input-camera:focus-visible) label[for="input-camera"],
+.upload-actions:has(#input-gallery:focus-visible) label[for="input-gallery"] {
+  outline: 2px solid var(--crimson);
+  outline-offset: 3px;
+}
+
+/* Il segnalibro di ogni partecipante. */
+.participant-bar { border-radius: 7px; background: #fffdf8; padding: 12px 15px; }
+.participant-who strong { font: 700 1.4rem/1.12 var(--display); }
+.challenge-card {
+  padding: 23px 24px 18px;
+  border: 1px solid #b99b6d;
+  border-radius: 8px;
+  background: linear-gradient(120deg, #fffdf5, #f3eadb);
+  box-shadow: var(--shadow), inset 0 0 0 5px #fffdf5, inset 0 0 0 6px #b99b6d36;
+}
+.challenge-card::before { display: none; }
+.challenge-ribbon { right: 20px; width: 17px; height: 34px; background: var(--crimson); }
+.challenge-label { color: var(--crimson); font-weight: 650; letter-spacing: .12em; }
+.challenge-text { font: 700 italic clamp(1.55rem, 3.8vw, 2rem)/1.18 var(--display); }
+.challenge-text::before, .challenge-text::after { color: #9c7949; }
+.challenge-footer { border-top: 1px solid #dacbac; }
+.badge { font-weight: 600; }
+.tabs, .admin-tabs {
+  background: #fffdf8;
+  border-radius: 9px;
+  padding: 5px;
+  gap: 5px;
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-soft);
+}
+.tab-btn, .admin-tab-btn { border-radius: 5px; font-size: .92rem; font-weight: 600; min-height: 44px; }
+.tab-btn.is-active, .admin-tab-btn.is-active { background: var(--forest); box-shadow: none; }
+.challenge-toggle { border-radius: 7px; }
+.filter-pills { flex-wrap: wrap; }
+.filter-pill { min-height: 44px; font-weight: 600; border-width: 1px; }
+.photo-tile, .gallery-tile { border-radius: 5px; }
+.gallery-grid, .my-photos-grid { gap: 10px; }
+.placeholder-box { border-radius: 7px; background: #f8f3e9; border-width: 1px; }
+.switcher-btn { border-radius: 7px; }
+.modal-sheet { border-radius: 10px; background: var(--cream-card); }
+.lightbox-info { background: var(--cream-card); }
+.lightbox-author { font-family: var(--display); font-size: 1.5rem; }
+.lightbox-challenge { font-family: var(--reading); }
+.vote-btn { border-radius: 7px; }
+
+.footer-note { font-size: .86rem; margin-top: 22px; color: #74695e; }
+.footer-wave { opacity: .8; color: var(--gold); }
+
+/* Quando l'invitato è già entrato, riduciamo la testata: la sfida viene prima. */
+body.guest:has(#view-main:not(.hidden)) .hero,
+.organizer .hero {
+  min-height: 262px;
+  padding-top: 35px;
+  padding-bottom: 48px;
+  background-size: auto 175%;
+}
+body.guest:has(#view-main:not(.hidden)) .hero-title,
+.organizer .hero-title { font-size: clamp(2.5rem, 4vw, 3.55rem); max-width: 17ch; }
+body.guest:has(#view-main:not(.hidden)) .hero-subtitle,
+.organizer .hero-subtitle { margin-top: 11px; }
+body.guest:has(#view-main:not(.hidden)) .hero-eyebrow,
+.organizer .hero-eyebrow { margin-bottom: 8px; }
+body.guest:has(#view-main:not(.hidden)) .hero-flourish,
+.organizer .hero-flourish { margin-top: 14px; }
+body.guest:has(#view-main:not(.hidden)) .container { max-width: 740px; }
+.organizer .admin-container { max-width: 1000px; }
+.stat-box { border-radius: 7px; background: #fffdf8; box-shadow: var(--shadow-soft); }
+.stat-num, .qr-poster-title, .ceremony-cat-title, .winner-name { font-family: var(--display); }
+.stat-num { font-size: 2.2rem; }
+.voting-control { border-radius: 7px; border-width: 1px; }
+.qr-poster { border-color: var(--gold); }
+.ceremony-overlay {
+  background: radial-gradient(ellipse at 80% 10%, #573a39 0%, transparent 55%), linear-gradient(135deg, #24372f, #15251e);
+}
+
+@media (min-width: 720px) {
+  #form-entry { display: grid; grid-template-columns: 1fr 1fr; column-gap: 16px; }
+  #form-entry > .field:nth-child(3), #form-entry > .btn-stack { grid-column: 1 / -1; }
+  #form-entry .btn-stack { margin-top: 2px; }
+  .my-photos-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .gallery-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (max-width: 800px) {
+  .hero { width: calc(100% - 24px); margin-top: 12px; min-height: 360px; padding: 28px 30px 48px; }
+  .hero-copy { max-width: 52%; }
+  .hero-title { font-size: clamp(2.8rem, 6.7vw, 3.9rem); }
+  .hero::after { background: linear-gradient(90deg, #202a23f4 0%, #202a2394 42%, #202a2318 74%); }
+}
+@media (max-width: 580px) {
+  .hero {
+    width: calc(100% - 16px);
+    margin: 8px 8px 0;
+    min-height: 365px;
+    align-items: flex-end;
+    justify-content: center;
+    text-align: center;
+    padding: 122px 18px 37px;
+    background-size: cover;
+    background-position: 79% 50%;
+    border-radius: 8px;
+  }
+  .hero::before { inset: 7px; border-radius: 4px; }
+  .hero::after {
+    background: linear-gradient(180deg, #1a251c00 4%, #202a2330 28%, #202a23dc 57%, #202a23fa 88%);
+  }
+  .hero-copy { max-width: 100%; }
+  .hero-eyebrow { margin: 0 0 8px; font-size: .7rem; letter-spacing: .18em; }
+  .hero-title { margin: 0 auto; max-width: 15ch; font-size: clamp(2.65rem, 10.4vw, 3.45rem); line-height: .96; }
+  .hero-subtitle { margin: 12px auto 0; font-size: .9rem; max-width: 32ch; }
+  .hero-flourish { margin: 13px auto 0; width: 75px; }
+  .container { max-width: 100%; margin-top: -20px; padding: 0 14px calc(26px + env(safe-area-inset-bottom, 0px)); }
+  #view-code, #view-entry, #view-confirm, #admin-view-login { padding: 24px 22px; }
+  .card { padding: 23px 19px; }
+  .card-title { font-size: 1.83rem; }
+  .card-text { font-size: .93rem; }
+  .challenge-card { padding: 20px 18px 16px; }
+  .challenge-meta { gap: 6px; padding-right: 21px; }
+  .challenge-label { font-size: .74rem; }
+  .challenge-text { font-size: clamp(1.42rem, 6.7vw, 1.78rem); }
+  .snow-layer { --snow-travel: 410px; }
+  body.guest:has(#view-main:not(.hidden)) .hero, .organizer .hero {
+    min-height: 225px; padding: 36px 15px 34px; background-position: 76% 57%; background-size: cover;
+  }
+  body.guest:has(#view-main:not(.hidden)) .hero::after, .organizer .hero::after {
+    background: linear-gradient(180deg, #202a2355, #202a23c9 37%, #202a23f4 100%);
+  }
+  body.guest:has(#view-main:not(.hidden)) .hero-title, .organizer .hero-title {
+    font-size: clamp(2rem, 8.7vw, 2.8rem); max-width: 17ch;
+  }
+  body.guest:has(#view-main:not(.hidden)) .hero-subtitle, .organizer .hero-subtitle { font-size: .85rem; }
+  .participant-bar { padding: 11px 12px; gap: 6px; }
+  .participant-who strong { font-size: 1.2rem; }
+  .btn-chip { padding: 6px 11px; font-size: .8rem; }
+  .gallery-grid { gap: 7px; }
+}
+@media (max-width: 350px) {
+  .hero { min-height: 330px; padding-top: 100px; }
+  .hero-title { font-size: 2.42rem; }
+  .hero-subtitle { font-size: .84rem; }
+  .container { padding-left: 10px; padding-right: 10px; }
+  #view-code, #view-entry, #view-confirm, #admin-view-login { padding: 21px 16px; }
+  .participant-bar { flex-wrap: wrap; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .snow-layer { display: none !important; }
+  .btn, .btn-chip, .filter-pill, .tab-btn, .group-option-face { transition: none; }
+}
+@media print {
+  html, body { background: white !important; }
+  body::before, .hero, .snow-layer, .footer-note { display: none !important; }
+  .container { margin: 0 !important; padding: 0 !important; max-width: none !important; }
+  .card { box-shadow: none !important; animation: none !important; }
+}
+
+/* Piccoli schermi: fotografia leggibile e comandi senza compressione. */
+html { overflow-x: clip; }
+@media (max-width: 580px) {
+  body.guest:not(:has(#view-main:not(.hidden))) .hero {
+    min-height: 390px;
+    padding-top: 181px;
+    background-size: auto 258px;
+    background-position: right top;
+    background-color: #202a23;
+  }
+  body.guest:not(:has(#view-main:not(.hidden))) .hero::after {
+    background: linear-gradient(180deg, #202a2300 0%, #202a2300 30%, #202a2345 43%, #202a23f4 59%, #202a23 70%);
+  }
+}
+@media (max-width: 450px) {
+  .upload-actions { grid-template-columns: 1fr; }
+  .btn-upload { min-height: 50px; }
+}
+@media (max-width: 350px) {
+  body.guest:not(:has(#view-main:not(.hidden))) .hero { min-height: 365px; padding-top: 158px; background-size: auto 235px; }
+}
