@@ -21,13 +21,23 @@
     }
     return out;
   }
-  function ease(t) { return t < 0.5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3)/2; }
+  function ease(t) { return (1-Math.cos(Math.PI*t))*.5; }
+  function releaseEase(t) { return 1-Math.pow(1-t,3); }
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = {geometry:geometry, ease:ease}; return;
   }
   var doc = global.document;
   var motion = global.matchMedia ? global.matchMedia('(prefers-reduced-motion: reduce)') : null;
-  var current = null;
+  var current = null, mobileLoad=0;
+  var coarse = global.matchMedia ? global.matchMedia('(pointer: coarse)') : null;
+  function mobile(){return global.innerWidth<=820 || !!(coarse&&coarse.matches&&global.innerWidth<=1080);}
+  function stripCount(front,back){
+    if(!mobile())return 13;
+    var nav=global.navigator||{}, heavy=(front&&front.nodeCount||0)+(back&&back.nodeCount||0)>100;
+    var smallDevice=(nav.deviceMemory&&nav.deviceMemory<=3)||(nav.hardwareConcurrency&&nav.hardwareConcurrency<=4);
+    return heavy||smallDevice||mobileLoad>=2?5:7;
+  }
+  function turning(on){if(doc.body&&doc.body.classList)doc.body.classList.toggle('book-turning',on);}
   var props = ('display position top right bottom left box-sizing width height min-width min-height max-width max-height ' +
     'margin-top margin-right margin-bottom margin-left padding-top padding-right padding-bottom padding-left ' +
     'font-family font-size font-weight font-style line-height letter-spacing text-align text-transform text-decoration text-indent white-space overflow-wrap word-break ' +
@@ -61,12 +71,16 @@
     var h = Math.min(r.height - clip, options.height || Math.max(40, global.innerHeight - top + 64));
     if (h < 35) return null;
     var limitBottom = r.top + clip + h + 18, limitTop = r.top + clip - 18;
-    var budget = 245;
+    var maxNodes=mobile()?150:245, budget=maxNodes;
     function freeze(n, root) {
       if (n.nodeType === 3) return doc.createTextNode(n.nodeValue);
       if (n.nodeType !== 1 || /^(SCRIPT|STYLE|IFRAME|VIDEO|AUDIO|CANVAS)$/.test(n.tagName)) return null;
       if (n.classList && (n.classList.contains('page-turn-corner') || n.classList.contains('page-turn-layer'))) return null;
       if (--budget < 0) return null;
+      // A hidden album panel has no visible paper or ink. Don't clone its subtree
+      // or copy dozens of computed properties for every invisible photo tile.
+      var cs=global.getComputedStyle(n);
+      if(!root&&cs.display==='none')return null;
       var c = n.cloneNode(false);
       sanitize(c);
       if (n.namespaceURI === 'http://www.w3.org/2000/svg') {
@@ -74,7 +88,7 @@
         Array.prototype.forEach.call(c.querySelectorAll('*'),sanitize);
         return c;
       }
-      var cs = global.getComputedStyle(n), nr = n.getBoundingClientRect();
+      var nr = n.getBoundingClientRect();
       props.forEach(function (prop) {
         var value = cs.getPropertyValue(prop);
         if (value) c.style.setProperty(prop,value);
@@ -116,7 +130,7 @@
     clone.style.setProperty('overflow','hidden','important');
     clone.style.setProperty('left','0','important');
     clone.style.setProperty('top',(-clip)+'px','important');
-    return {node:clone,x:options.x != null?options.x:r.left,y:top,w:r.width,h:h,clip:clip,fullHeight:r.height};
+    return {node:clone,x:options.x != null?options.x:r.left,y:top,w:r.width,h:h,clip:clip,fullHeight:r.height,nodeCount:Math.min(maxNodes,maxNodes-budget)};
   }
   function copyIn(snapshot, parent, x) {
     if (!snapshot) return;
@@ -139,8 +153,9 @@
     finish();
     var ref=config.ref, front=config.front, back=config.back;
     if (!enabled() || !ref || !front) return null;
-    var count = global.innerWidth <= 820 ? 9 : 13;
+    var count = stripCount(front,back);
     var layer=element('page-turn-layer',doc.body);
+    if(mobile())layer.className+=' turn-mobile';
     layer.setAttribute('aria-hidden','true');layer.inert=true;
     layer.style.perspectiveOrigin=(ref.x+'px '+(ref.y+Math.min(ref.h,global.innerHeight)*0.43)+'px');
     var under=makePlane(config.underlay,layer,ref);
@@ -149,6 +164,11 @@
     var shadowLeft=element('turn-shadow turn-shadow-left',layer);
     shadowLeft.style.left=(ref.x-ref.w)+'px';shadowLeft.style.top=ref.y+'px';
     shadowLeft.style.width=ref.w+'px';shadowLeft.style.height=ref.h+'px';
+    // Paint the soft gradients once. Per-frame updates below use only transforms
+    // and opacity, so the compositor can reuse their existing surfaces.
+    shadow.style.background='linear-gradient(90deg,rgba(48,27,15,.45),rgba(59,35,17,.19) 45%,transparent 100%)';
+    shadowLeft.style.background='linear-gradient(270deg,rgba(48,27,15,.44),rgba(59,35,17,.15) 48%,transparent 100%)';
+    shadowLeft.style.transformOrigin='right center';
     var sheet=element('turn-sheet',layer);
     sheet.style.left=ref.x+'px';sheet.style.top=ref.y+'px';sheet.style.height=ref.h+'px';sheet.style.width=ref.w+'px';
     var strips=[], dw=ref.w/count;
@@ -164,8 +184,8 @@
       strips.push({el:strip,frontShade:fs,backShade:bs});
     }
     var state={layer:layer,under:under,shadow:shadow,shadowLeft:shadowLeft,sheet:sheet,strips:strips,ref:ref,count:count,
-      frame:0,p:config.start||0,direction:config.direction||1,done:null};
-    current=state;
+      frame:0,dragFrame:0,dragTarget:null,p:config.start||0,direction:config.direction||1,done:null};
+    current=state;turning(true);
     paint(state,state.p);return state;
   }
   function paint(state,p) {
@@ -182,31 +202,38 @@
     });
     state.shadow.style.opacity=(mid*0.58*(1-state.p)).toFixed(3);
     state.shadowLeft.style.opacity=(mid*0.53*state.p).toFixed(3);
-    state.shadow.style.background='linear-gradient(90deg, rgba(48,27,15,.45), rgba(59,35,17,.19) '+Math.round(30+30*state.p)+'%, transparent 100%)';
-    state.shadow.style.transform='scaleX('+Math.max(.05,Math.abs(Math.cos(Math.PI*state.p))).toFixed(3)+')';
-    state.shadowLeft.style.background='linear-gradient(270deg,rgba(48,27,15,.44),rgba(59,35,17,.15) 48%,transparent 100%)';
-    state.shadowLeft.style.transformOrigin='right center';
-    state.shadowLeft.style.transform='scaleX('+Math.max(.05,Math.abs(Math.cos(Math.PI*state.p))).toFixed(3)+')';
+    var shadowWidth='scaleX('+Math.max(.05,Math.abs(Math.cos(Math.PI*state.p))).toFixed(3)+')';
+    state.shadow.style.transform=shadowWidth;
+    state.shadowLeft.style.transform=shadowWidth;
   }
   function finish() {
     var state=current;
     if(!state)return;
     current=null;
     if(state.frame) global.cancelAnimationFrame(state.frame);
-    state.layer.remove();
+    if(state.dragFrame)global.cancelAnimationFrame(state.dragFrame);
+    state.layer.remove();turning(false);
     if(state.done){var f=state.done;state.done=null;f();}
   }
-  function animate(state,target,time,done) {
+  function animate(state,target,time,done,easing) {
     if(!state || current!==state){if(done)done();return;}
     if(state.frame)global.cancelAnimationFrame(state.frame);
     state.done=done||null;
     var start=state.p, begin=performance.now(), duration=Math.max(100,time||740);
+    var previous=0, measured=0, slow=0, curve=easing||ease;
     function tick(now){
       if(current!==state)return;
+      if(previous){measured++;if(now-previous>29)slow++;}
+      previous=now;
       var t=clamp((now-begin)/duration,0,1);
-      paint(state,start+(target-start)*ease(t));
+      paint(state,start+(target-start)*curve(t));
       if(t<1)state.frame=global.requestAnimationFrame(tick);
-      else finish();
+      else {
+        // Adapt future turns on a phone that had to drop frames, never change the
+        // physical folding surface mid-gesture. No telemetry leaves the device.
+        if(mobile()&&measured>=8)mobileLoad=clamp(mobileLoad+(slow/measured>.25?1:-1),0,3);
+        finish();
+      }
     }
     state.frame=global.requestAnimationFrame(tick);
   }
@@ -218,7 +245,7 @@
       underlay:backward?config.old:null,direction:config.direction,start:backward?1:0});
     if(!state)return false;
     if(global.TITTI60_FX&&global.TITTI60_FX.pageRustle)global.TITTI60_FX.pageRustle();
-    animate(state,backward?0:1,config.duration||850);return true;
+    animate(state,backward?0:1,config.duration||(mobile()?710:850));return true;
   }
   function beginDrag(config) {
     if(!enabled())return null;
@@ -227,13 +254,24 @@
       back:config.facing||(config.next||config.old),
       underlay:backward?config.old:config.next,direction:config.direction,start:backward?1:0});
   }
-  function drag(state,amount) { if(state)paint(state,state.direction<0?1-clamp(amount,0,1):clamp(amount,0,1)); }
+  function drag(state,amount) {
+    if(!state||current!==state)return;
+    state.dragTarget=state.direction<0?1-clamp(amount,0,1):clamp(amount,0,1);
+    // Touch hardware can report 120-240 events/s; render only once per display frame.
+    if(!state.dragFrame)state.dragFrame=global.requestAnimationFrame(function(){
+      state.dragFrame=0;
+      if(current!==state||state.dragTarget==null)return;
+      var p=state.dragTarget;state.dragTarget=null;paint(state,p);
+    });
+  }
   function settle(state,committed) {
     if(!state || current!==state)return;
+    if(state.dragFrame)global.cancelAnimationFrame(state.dragFrame);state.dragFrame=0;
+    if(state.dragTarget!=null){paint(state,state.dragTarget);state.dragTarget=null;}
     if(committed && state.direction>0 && state.under){state.under.remove();state.under=null;}
     var endpoint=state.direction<0?(committed?0:1):(committed?1:0);
     if(committed&&global.TITTI60_FX&&global.TITTI60_FX.pageRustle)global.TITTI60_FX.pageRustle();
-    animate(state,endpoint,Math.max(180,580*Math.abs(endpoint-state.p)));
+    animate(state,endpoint,Math.max(150,460*Math.abs(endpoint-state.p)),null,releaseEase);
   }
   // Make a visual, detached preview of a page that is not active yet (drag).
   function ghost(node, page, ref) {
@@ -264,5 +302,6 @@
   }
   if(motion && motion.addEventListener)motion.addEventListener('change',function(e){if(e.matches)finish();});
   global.addEventListener('resize',finish);
+  if(doc.addEventListener)doc.addEventListener('visibilitychange',function(){if(doc.hidden)finish();});
   global.TittiBookTurn={enabled:enabled,capture:capture,ghost:ghost,play:play,beginDrag:beginDrag,drag:drag,settle:settle,finish:finish,isActive:function(){return !!current;}};
 })(typeof window !== 'undefined' ? window : globalThis);

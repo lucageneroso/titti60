@@ -18,7 +18,7 @@
     var name = document.getElementById('active-name');
     var title = document.getElementById('hero-title');
     var runningTitle = document.querySelector('.running-title');
-    var narrow = window.matchMedia && window.matchMedia('(max-width: 820px)');
+    var narrow = window.matchMedia && window.matchMedia('(max-width: 820px), (max-width: 1080px) and (hover: none) and (pointer: coarse)');
     var fx = window.TittiBookTurn;
     var wasOpen = null, lastName = '', internal = false, previousKey = '';
     var pending = null, gesture = null, ignoreClickUntil = 0, corners = [];

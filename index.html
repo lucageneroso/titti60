@@ -21,12 +21,14 @@
   <link rel="manifest" href="manifest.json">
   <link rel="preload" href="assets/intro-wide.webp" as="image" media="(min-width: 821px)" fetchpriority="high">
   <link rel="preload" href="assets/intro-portrait.webp" as="image" media="(max-width: 820px)" fetchpriority="high">
+  <link rel="preload" href="assets/ambient-mobile.webp" as="image" media="(max-width: 820px) and (orientation: portrait)">
   <link rel="preload" href="assets/copertina.webp" as="image">
   <link rel="preload" href="assets/cormorant-regular.woff" as="font" type="font/woff" crossorigin>
   <link rel="stylesheet" href="styles.css?v=20261220-cinematografico-final">
   <link rel="stylesheet" href="book.css?v=20261220-cinematografico-final">
   <link rel="stylesheet" href="immersive.css?v=20261220-cinematografico-final">
-  <link rel="stylesheet" href="cinematic.css?v=20261220-cinematografico-final">
+  <link rel="stylesheet" href="cinematic.css?v=20261220-mobile2">
+  <link rel="stylesheet" href="mobile-spread.css?v=20261220-fluidita">
 </head>
 <body class="guest book-theme immersive-theme cinematic-theme">
   <div class="winter-scene" aria-hidden="true"><div class="winter-landscape"></div><div class="winter-lantern-light"></div><div class="winter-vignette"></div></div>
@@ -58,7 +60,39 @@
     </div>
   </section>
   <div class="book-stage">
+    <div class="mobile-focus-bar" aria-label="Navigazione del libro">
+      <button type="button" class="mobile-unzoom" id="mobile-unzoom"><span aria-hidden="true">❮</span> Libro intero</button>
+      <span class="mobile-focus-caption" id="mobile-focus-caption">La sfida</span>
+    </div>
     <main class="container book-volume" aria-label="Libro della festa">
+      <section class="mobile-spread-overview" id="mobile-spread-overview" aria-label="Libro aperto">
+        <p class="spread-instruction">Tocca una pagina per avvicinarti</p>
+        <div class="spread-physical-book" id="spread-physical-book">
+          <button type="button" class="spread-leaf spread-leaf-left" id="spread-left">
+            <span class="spread-leaf-kicker" id="spread-left-kicker">28 dicembre 2026</span>
+            <span class="spread-leaf-title" id="spread-left-title">Titti, 60 anni in versi e scatti</span>
+            <span class="spread-leaf-flourish" aria-hidden="true">❧</span>
+            <span class="spread-leaf-copy" id="spread-left-copy">sta volta, le foto, le fanno tutti!</span>
+            <span class="spread-image-mount"><img id="spread-left-image" src="assets/frontespizio.webp" alt="" width="360" height="240"></span>
+            <span class="spread-leaf-action" id="spread-left-action">Leggi la dedica</span>
+          </button>
+          <button type="button" class="spread-leaf spread-leaf-right" id="spread-right">
+            <span class="spread-leaf-kicker" id="spread-right-kicker">La festa</span>
+            <span class="spread-leaf-title" id="spread-right-title">Apri il libro della festa</span>
+            <span class="spread-leaf-flourish" aria-hidden="true">❧</span>
+            <span class="spread-leaf-copy" id="spread-right-copy">aiuta a scrivere la storia della festa</span>
+            <span class="spread-image-mount"><img id="spread-right-image" src="assets/sfida.webp" alt="" width="360" height="240"></span>
+            <span class="spread-leaf-action" id="spread-right-action">Entra nella festa</span>
+          </button>
+          <button type="button" class="spread-corner spread-corner-prev" id="spread-prev" aria-label="Sfoglia indietro" hidden><span aria-hidden="true">‹</span></button>
+          <button type="button" class="spread-corner spread-corner-next" id="spread-next" aria-label="Sfoglia avanti" hidden><span aria-hidden="true">›</span></button>
+        </div>
+        <nav class="spread-navigation" id="spread-navigation" aria-label="Capitoli del libro" hidden>
+          <button type="button" id="spread-nav-prev" aria-label="Pagine precedenti">‹</button>
+          <span id="spread-nav-label" aria-live="polite">La sfida · I tuoi ricordi</span>
+          <button type="button" id="spread-nav-next" aria-label="Pagine successive">›</button>
+        </nav>
+      </section>
       <div class="book-intro-spread book-spread">
         <header class="book-page book-left book-title-page">
           <div class="title-page-content">
@@ -71,6 +105,7 @@
             </figure>
           </div>
           <div class="title-page-foot" aria-hidden="true"></div>
+          <button type="button" class="btn btn-primary mobile-dedication-next" id="mobile-dedication-next">Entra nella festa</button>
         </header>
         <div class="book-page book-right book-entry-page">
           <div class="entry-page-content">
@@ -434,11 +469,12 @@
   <script src="config.js?v=20261220-cinematografico-final"></script>
   <script src="db.js?v=20261220-cinematografico-final"></script>
   <script src="photo.js?v=20261220-cinematografico-final"></script>
-  <script src="immersive.js?v=20261220-cinematografico-final"></script>
+  <script src="immersive.js?v=20261220-fluidita"></script>
   <script src="app.js?v=20261220-cinematografico-final"></script>
-  <script src="effects.js?v=20261220-cinematografico-final" defer></script>
-  <script src="page-turn.js?v=20261220-cinematografico-final" defer></script>
-  <script src="book-ui.js?v=20261220-cinematografico-final" defer></script>
-  <script src="cover.js?v=20261220-cinematografico-final" defer></script>
+  <script src="effects.js?v=20261220-fluidita" defer></script>
+  <script src="page-turn.js?v=20261220-fluidita" defer></script>
+  <script src="book-ui.js?v=20261220-doppia-pagina" defer></script>
+  <script src="mobile-spread.js?v=20261220-fluidita" defer></script>
+  <script src="cover.js?v=20261220-fluidita" defer></script>
 </body>
 </html>

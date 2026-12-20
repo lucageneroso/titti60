@@ -10,6 +10,9 @@
     var key='titti60_cover_seen_cinema_20261220', timeout, approachTimer, nearTimer;
     function visited(){try{return sessionStorage.getItem(key)==='yes'}catch(e){return false}}
     function seen(){try{sessionStorage.setItem(key,'yes')}catch(e){}}
+    function duration(name,fallback){
+      try{var value=window.getComputedStyle(cover).getPropertyValue(name).trim();return value.endsWith('ms')?parseFloat(value):value.endsWith('s')?parseFloat(value)*1000:fallback;}catch(_){return fallback;}
+    }
     function cancelTimers(){clearTimeout(timeout);clearTimeout(approachTimer);clearTimeout(nearTimer);}
     function near(){
       cancelTimers();phase='near';
@@ -24,7 +27,7 @@
       cover.classList.remove('is-distant');cover.classList.add('is-approaching');
       if(approach)approach.disabled=true;
       if(motion.matches){near();return;}
-      nearTimer=setTimeout(near,2800);
+      nearTimer=setTimeout(near,duration("--cinema-approach-time",2800)+16);
     }
     function show(){
       if(busy)return;
@@ -39,7 +42,7 @@
       // A quiet establishing shot first; no artificial loading time.
       // Motion-sensitive guests can approach immediately using the same button.
       if(motion.matches){return;}
-      approachTimer=setTimeout(moveCloser,1900);
+      approachTimer=setTimeout(moveCloser,duration("--cinema-wait-time",1900));
     }
     function finish(){
       cancelTimers();phase='hidden';
@@ -59,7 +62,7 @@
       busy=true;phase='opening';document.body.classList.add('cover-opening');cover.classList.add('is-opening');
       open.disabled=true;
       if(window.TITTI60_FX&&window.TITTI60_FX.pageRustle)window.TITTI60_FX.pageRustle();
-      if(motion.matches)finish();else timeout=setTimeout(finish,1670);
+      if(motion.matches)finish();else timeout=setTimeout(finish,duration("--cinema-open-time",1650)+20);
     }
     open.addEventListener('click',reveal);
     if(approach)approach.addEventListener('click',moveCloser);

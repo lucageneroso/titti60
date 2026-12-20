@@ -218,3 +218,178 @@
 html.cinema-boot body.cinematic-theme .book-stage{visibility:hidden}
 html.cinema-boot body.cinematic-theme .closed-book.hidden{display:grid!important}
 html.cinema-boot body.cinematic-theme .closed-book .closed-scene{visibility:hidden;opacity:0}
+
+/* Edizione verticale: un'inquadratura dedicata, non un ritaglio del desktop.
+   La copertina si appoggia sul tavolo; la lettura usa quasi tutta la larghezza. */
+@media screen and (max-width:820px) {
+  /* Una cornice fotografica sottile su tutte le pagine, senza stirare la carta
+     quando l'album cresce. Il centro resta una pergamena chiara e leggibile. */
+  .cinematic-theme .book-stage{
+    padding:12px max(5px,env(safe-area-inset-right)) max(25px,env(safe-area-inset-bottom)) max(5px,env(safe-area-inset-left));
+    justify-content:flex-start;
+  }
+  .cinematic-theme .book-volume,
+  .cinematic-theme .book-volume.long-volume{
+    width:100%;max-width:660px;
+    padding:0;
+    border-style:solid;border-color:transparent;
+    border-width:15px 13px 20px;
+    border-image:url('assets/rilegatura.webp') 65 122 109 122 stretch;
+    border-radius:9px;
+    background:
+      linear-gradient(90deg,#d2b07c48 0%,#fff5debf 5%,#fff4daba 50%,#fff1d2bf 95%,#c9a46e45 100%),
+      url('assets/carta.webp') repeat;
+    background-clip:padding-box;
+    box-shadow:0 12px 32px #110805b3,0 3px 8px #170804e6;
+  }
+  .cinematic-theme .book-volume::before{opacity:.42;box-shadow:none}
+  .cinematic-theme .book-spread,.cinematic-theme .book-volume.long-volume .book-spread{
+    background:transparent;
+    min-width:0;
+  }
+  .cinematic-theme .book-page,.cinematic-theme .book-left,.cinematic-theme .book-right{
+    padding-left:clamp(10px,2.7vw,18px);
+    padding-right:clamp(10px,2.7vw,18px);
+    overflow-wrap:break-word;
+  }
+  .cinematic-theme .book-title-page{padding-top:18px;padding-bottom:5px}
+  .cinematic-theme .book-entry-page{padding-top:14px;padding-bottom:20px}
+  .cinematic-theme .book-title{
+    font-size:clamp(2.7rem,11vw,4.35rem);
+    line-height:1.04;
+  }
+  .cinematic-theme .book-dedication{font-size:clamp(1.05rem,4.2vw,1.3rem);line-height:1.45}
+  .cinematic-theme .entry-page-content .card-title,
+  .cinematic-theme .book-album-page .card-title{
+    font-size:clamp(2.05rem,8vw,3rem);
+  }
+  .cinematic-theme .card-text,
+  .cinematic-theme .book-entry-page .card-text,
+  .cinematic-theme .book-album-page .card-text{
+    font-size:1rem;line-height:1.6;color:#423121;
+  }
+  .cinematic-theme .field label{font-size:.92rem;color:#493725}
+  .cinematic-theme .field-hint{font-size:.86rem;color:#624a32}
+  .cinematic-theme .field input[type=text],.cinematic-theme .field input[type=password]{
+    font-size:16px;min-height:48px;
+  }
+  .cinematic-theme .book-main-spread .book-page{
+    padding-top:19px;
+    min-height:calc(100svh - 160px);
+    padding-bottom:47px;
+  }
+  .cinematic-theme .mobile-chapter-tabs{
+    gap:4px;padding:3px 1px 5px;
+    background:#e9d2a7;
+    top:env(safe-area-inset-top,0px);
+  }
+  .cinematic-theme .mobile-chapter-tab{
+    font-size:clamp(.94rem,3.8vw,1.16rem);
+    min-height:52px;padding:6px 2px 8px;
+  }
+  .cinematic-theme .running-head,.cinematic-theme .running-head time{
+    font-size:clamp(.81rem,3.2vw,1rem);
+  }
+  .cinematic-theme .challenge-label{font-size:clamp(2.3rem,9vw,3.2rem)}
+  .cinematic-theme .challenge-text{
+    font-size:clamp(2.12rem,8.5vw,3.1rem);line-height:1.13;
+  }
+  .cinematic-theme .participant-who strong{font-size:1.48rem}
+  .cinematic-theme .participant-who span:not(.badge){font-size:.83rem}
+  .cinematic-theme .participant-bar .btn-chip{font-size:.84rem;min-height:44px}
+  .cinematic-theme .story-intro{font-size:1.2rem;line-height:1.45;color:#493725}
+  .cinematic-theme .story-tally{font-size:.88rem}
+  .cinematic-theme .book-page .btn{font-size:.98rem;min-height:46px}
+  .cinematic-theme .book-page .btn-upload{font-size:.9rem;min-height:54px}
+  .cinematic-theme .photo-tile-actions .btn-mini{font-size:.82rem;min-height:44px}
+  .cinematic-theme .gallery-tile-author{font-size:1rem}
+  .cinematic-theme .book-colophon{font-size:.84rem;line-height:1.45;padding-top:13px}
+}
+@media screen and (max-width:820px) and (orientation:portrait){
+  .cinematic-theme{
+    /* Lascia entrare nella stanza prima di arrivare alla carta. */
+    --mobile-room-reveal:clamp(150px,30svh,250px);
+    --mobile-book-foot:max(22px,calc(env(safe-area-inset-bottom,0px) + 13px));
+  }
+  .cinematic-theme .cinema-far-room{
+    background-position:center bottom;
+    background-size:100% 100%;
+    transform-origin:50% 70%;
+  }
+  .cinematic-theme .cinema-near-room,
+  .cinematic-theme .winter-landscape{
+    inset:0;
+    background-image:url('assets/ambient-mobile.webp');
+    background-size:100% 112%;
+    background-position:center bottom;
+    transform:none;
+  }
+  .cinematic-theme .winter-lantern-light,
+  .cinematic-theme .cinema-light{
+    background:radial-gradient(ellipse at 9% 29%,#ffb35b42,transparent 37%),radial-gradient(ellipse at 87% 14%,#91c7fa17,transparent 32%);
+  }
+  .cinematic-theme .cinema-vignette{
+    background:radial-gradient(ellipse at 50% 40%,transparent 38%,#150c0856 100%);
+  }
+  .cinematic-theme .closed-book{
+    place-items:end center;
+    padding:max(8px,env(safe-area-inset-top,0px)) max(13px,env(safe-area-inset-right,0px)) var(--mobile-book-foot) max(13px,env(safe-area-inset-left,0px));
+  }
+  .cinematic-theme .closed-scene{
+    width:min(430px,91vw,calc(100svh * .60 * .75));
+    aspect-ratio:3/4;
+    filter:drop-shadow(0 11px 9px #0f0604d9);
+  }
+  .cinematic-theme .closed-book.is-approaching .cinema-near-room{
+    animation:mobile-near-in 2.8s cubic-bezier(.2,.48,.23,1) both;
+  }
+  .cinematic-theme .closed-book.is-approaching .closed-scene{
+    animation:mobile-book-approach 2.8s cubic-bezier(.24,.5,.21,1) both;
+  }
+  .cinematic-theme .closed-book.is-near .closed-scene{
+    transform:none;opacity:1;visibility:visible;
+  }
+  .cinematic-theme .cover-front{padding:10% 10% 9% 15%}
+  .cinematic-theme .cover-front .cover-inner{gap:clamp(5px,1.1svh,11px)}
+  .cinematic-theme .cover-title{font-size:clamp(1.85rem,min(10vw,5.4svh),3.35rem)}
+  .cinematic-theme .cover-quote{font-size:clamp(1.02rem,4.25vw,1.38rem);line-height:1.18}
+  .cinematic-theme .cover-invitation{font-size:clamp(.87rem,3.6vw,1.03rem)}
+  .cinematic-theme .cover-action{min-height:44px;margin-top:3px}
+  .cinematic-theme .book-stage{padding-top:calc(var(--mobile-room-reveal) + env(safe-area-inset-top,0px))}
+}
+@keyframes mobile-near-in{
+  0%,45%{opacity:0;transform:scale(1.045)}
+  100%{opacity:1;transform:scale(1)}
+}
+@keyframes mobile-book-approach{
+  0%,44%{opacity:0;transform:translateY(4%) rotateX(29deg) rotateZ(-3deg) scale(.63)}
+  60%{opacity:.42;transform:translateY(3%) rotateX(19deg) rotateZ(-2deg) scale(.78)}
+  82%{opacity:1;transform:translateY(1%) rotateX(6deg) scale(.96)}
+  100%{opacity:1;transform:none}
+}
+/* On short portrait devices keep the text large and the opening button visible. */
+@media screen and (max-width:820px) and (orientation:portrait) and (max-height:700px){
+  .cinematic-theme .closed-scene{
+    width:min(91vw,calc(100svh * .62 * .8),390px);
+    aspect-ratio:4/5;
+  }
+  .cinematic-theme .cover-front .cover-inner{gap:5px}
+  .cinematic-theme .cover-fleur{font-size:1.65rem}
+  .cinematic-theme .cover-ornament{font-size:.95rem}
+  .cinematic-theme .cover-title{font-size:clamp(1.7rem,min(10vw,5.5svh),2.65rem)}
+  .cinematic-theme .cover-quote{font-size:1rem}
+  .cinematic-theme .cover-invitation{font-size:.83rem}
+  .cinematic-theme .cover-action{padding:7px 11px;margin:0;font-size:1.05rem}
+  .cinematic-theme{--mobile-room-reveal:clamp(132px,29svh,190px)}
+}
+@media screen and (max-width:360px) {
+  .cinematic-theme .book-volume,.cinematic-theme .book-volume.long-volume{border-width:13px 10px 18px}
+  .cinematic-theme .book-page,.cinematic-theme .book-left,.cinematic-theme .book-right{padding-left:9px;padding-right:9px}
+  .cinematic-theme .mobile-chapter-tab{font-size:.88rem}
+  .cinematic-theme .book-title{font-size:2.55rem}
+  .cinematic-theme .challenge-text{font-size:2.02rem}
+}
+@media (prefers-reduced-motion:reduce){
+  .cinematic-theme .closed-book.is-approaching .cinema-near-room,
+  .cinematic-theme .closed-book.is-approaching .closed-scene{animation:none!important}
+}

@@ -70,7 +70,7 @@
     const challenge=$('challenge-text'),owner=$('challenge-owner'), main=$('view-main');
     const inkState=new WeakMap();
     function ink(node){
-      if(!node||reduced.matches||!main||main.classList.contains('hidden')||document.body.classList.contains('cover-visible'))return;
+      if(!node||reduced.matches||!main||main.classList.contains('hidden')||(document.body.classList.contains('cover-visible')||document.body.classList.contains('mobile-overview-active')))return;
       if(main.getAttribute('data-mobile-page')!=='challenge'&&innerWidth<=820)return;
       const text=node.textContent;if(!text.trim())return;
       if(inkState.get(node)===text&&node.classList.contains('ink-writing')&&node.querySelector('.ink-word'))return;
@@ -104,7 +104,7 @@
       return null;
     }
     function visibleAlbum(){
-      return !document.body.classList.contains('cover-visible')&&
+      return !document.body.classList.contains('cover-visible')&&!document.body.classList.contains('mobile-overview-active')&&
         main&&!main.classList.contains('hidden')&&myGrid&&!myGrid.classList.contains('hidden')&&
         $('panel-mine')&&!$('panel-mine').classList.contains('hidden')&&
         (innerWidth>820||main.getAttribute('data-mobile-page')==='mine');
@@ -119,7 +119,7 @@
       const ring=document.createElement('span');ring.className='memory-contact';ring.setAttribute('aria-hidden','true');
       Object.assign(ring.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'});
       document.body.append(ring);setTimeout(()=>ring.remove(),880);
-      const n=innerWidth<560?12:21;
+      const n=innerWidth<560?8:21;
       for(let i=0;i<n;i++){
         const s=document.createElement('span');s.className='memory-spark';s.setAttribute('aria-hidden','true');
         s.style.left=cx+'px';s.style.top=cy+'px';let a=i/n*Math.PI*2;
@@ -157,16 +157,24 @@
       try{
         if(typeof print.animate==='function'){
           animation=print.animate([
-            {transform:'translate3d('+sx+'px,'+startY+'px,0) rotate(-13deg) scale(1.02)',opacity:0,boxShadow:'0 18px 34px #2c160e74',offset:0},
-            {transform:'translate3d('+(sx*.70)+'px,'+(startY*.75-24)+'px,0) rotate(-8deg) scale(1.20)',opacity:1,boxShadow:'0 25px 42px #24100a7a',offset:.27},
-            {transform:'translate3d('+(-sx*.10)+'px,'+(startY*.18)+'px,0) rotate(3deg) scale(1.045)',opacity:1,boxShadow:'0 12px 19px #3c251a60',offset:.72},
-            {transform:'translate3d(0,2px,0) rotate(0deg) scale(.99)',opacity:1,boxShadow:'1px 3px 4px #39201042',offset:.91},
-            {transform:'none',opacity:1,boxShadow:'0 1px 3px #4c331e30',offset:1}
+            {transform:'translate3d('+sx+'px,'+startY+'px,0) rotate(-13deg) scale(1.02)',opacity:0,offset:0},
+            {transform:'translate3d('+(sx*.70)+'px,'+(startY*.75-24)+'px,0) rotate(-8deg) scale(1.20)',opacity:1,offset:.27},
+            {transform:'translate3d('+(-sx*.10)+'px,'+(startY*.18)+'px,0) rotate(3deg) scale(1.045)',opacity:1,offset:.72},
+            {transform:'translate3d(0,2px,0) rotate(0deg) scale(.99)',opacity:1,offset:.91},
+            {transform:'none',opacity:1,offset:1}
           ],{duration:1380,easing:'cubic-bezier(.27,.58,.23,1)',fill:'forwards'});
-          let tick=0;dustTimer=setInterval(()=>{
-            if(!visibleAlbum()||++tick>15){clearInterval(dustTimer);dustTimer=null;return;}
-            const rr=print.getBoundingClientRect();dust(rr.x+rr.width*.15,rr.y+rr.height*.79);if(innerWidth>560)dust(rr.x+rr.width*.8,rr.y+rr.height*.2);
-          },80);
+          let tick=0;const mobile=innerWidth<=820,step=mobile?150:80,flightStart=performance.now();
+          dustTimer=setInterval(()=>{
+            if(!visibleAlbum()||++tick>(mobile?7:15)){clearInterval(dustTimer);dustTimer=null;return;}
+            if(mobile){
+              // Approximate the print's trail without reading layout during a
+              // composited transform. The paper and the gold corners stay exact.
+              const p=Math.min(1,(performance.now()-flightStart)/1380),ease=1-Math.pow(1-p,2);
+              dust(left+width*.22+sx*(1-ease),top+height*.78+startY*(1-ease));
+            }else{
+              const rr=print.getBoundingClientRect();dust(rr.x+rr.width*.15,rr.y+rr.height*.79);dust(rr.x+rr.width*.8,rr.y+rr.height*.2);
+            }
+          },step);
           await Promise.race([animation.finished.catch(()=>{}),wait(1500)]);
         }else await wait(180);
       }finally{

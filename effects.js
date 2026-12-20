@@ -17,7 +17,8 @@
     layer.setAttribute('aria-hidden', 'true');
 
     const isNarrow = window.innerWidth < 560;
-    const count = isNarrow ? 22 : 42;
+    const lightPhone=isNarrow&&((navigator.deviceMemory&&navigator.deviceMemory<=3)||(navigator.hardwareConcurrency&&navigator.hardwareConcurrency<=4));
+    const count = isNarrow ? (lightPhone?17:22) : 42;
 
     for (let i = 0; i < count; i++) {
       const flake = document.createElement('span');
@@ -85,25 +86,49 @@
     ambientSources.forEach(n=>{try{n.stop();n.disconnect();}catch(e){}});ambientSources=[];
     if(ambientMaster){try{ambientMaster.disconnect();}catch(e){}ambientMaster=null;}
   }
+  // Prepare the synthesized sound in small batches, rather than blocking the
+  // first touch to open the cover. Reuse the buffers when returning to the site.
+  let ambienceBuffers=null,ambienceWork=null,rustleBuffer=null;
+  function prepareAmbience(){
+    if(ambienceBuffers)return Promise.resolve(ambienceBuffers);
+    if(ambienceWork)return ambienceWork;
+    const rate=context.sampleRate;
+    ambienceWork=new Promise((resolve,reject)=>{
+      try{
+        const wind=context.createBuffer(1,rate*6,rate), fire=context.createBuffer(1,rate*8,rate);
+        const w=wind.getChannelData(0),f=fire.getChannelData(0);
+        let wi=0,fi=0,last=0,envelope=0,rumble=0;
+        function chunk(){
+          try{
+            const wEnd=Math.min(w.length,wi+24576);
+            for(;wi<wEnd;wi++){last=.985*last+.015*(Math.random()*2-1);w[wi]=last*(.66+.23*Math.sin(2*Math.PI*wi/w.length));}
+            if(wi===w.length){
+              const fEnd=Math.min(f.length,fi+24576);
+              for(;fi<fEnd;fi++){
+                if(Math.random()<.00042)envelope=.13+Math.random()*.42;
+                envelope*=.991;const n=Math.random()*2-1;rumble=rumble*.996+n*.004;
+                f[fi]=n*envelope*.34+rumble*.45;
+              }
+            }
+            if(fi===f.length){ambienceBuffers={wind,fire};resolve(ambienceBuffers)}
+            else setTimeout(chunk,0);
+          }catch(e){reject(e)}
+        }
+        setTimeout(chunk,0);
+      }catch(e){reject(e)}
+    }).then(buffers=>{ambienceWork=null;return buffers},err=>{ambienceWork=null;throw err});
+    return ambienceWork;
+  }
   function startAmbience(){
     if(!context||context.state!=='running'||ambientMaster||!sound||document.hidden)return;
+    if(!ambienceBuffers){prepareAmbience().then(startAmbience).catch(()=>{});return}
     try{
-      const rate=context.sampleRate,t=context.currentTime;
+      const t=context.currentTime;
       ambientMaster=context.createGain();ambientMaster.gain.setValueAtTime(0,t);
       ambientMaster.gain.linearRampToValueAtTime(.12,t+1.3);ambientMaster.connect(context.destination);
-      // A low-passed bed of air and a softly shifting filtered wind.
-      const wind=context.createBuffer(1,rate*6,rate), w=wind.getChannelData(0);let last=0;
-      for(let i=0;i<w.length;i++){last=.985*last+.015*(Math.random()*2-1);w[i]=last*(.66+.23*Math.sin(2*Math.PI*i/w.length));}
-      const ws=context.createBufferSource(),wf=context.createBiquadFilter();ws.buffer=wind;ws.loop=true;wf.type='lowpass';wf.frequency.value=480;
+      const ws=context.createBufferSource(),wf=context.createBiquadFilter();ws.buffer=ambienceBuffers.wind;ws.loop=true;wf.type='lowpass';wf.frequency.value=480;
       ws.connect(wf).connect(ambientMaster);ws.start();ambientSources.push(ws);
-      // Soft random transients imitate wood crackling, with a warm low rumble.
-      const fire=context.createBuffer(1,rate*8,rate), f=fire.getChannelData(0);let envelope=0,rumble=0;
-      for(let i=0;i<f.length;i++){
-        if(Math.random()<.00042)envelope=.13+Math.random()*.42;
-        envelope*=.991;const n=Math.random()*2-1;rumble=rumble*.996+n*.004;
-        f[i]=n*envelope*.34+rumble*.45;
-      }
-      const fs=context.createBufferSource(),ff=context.createBiquadFilter();fs.buffer=fire;fs.loop=true;ff.type='lowpass';ff.frequency.value=2300;
+      const fs=context.createBufferSource(),ff=context.createBiquadFilter();fs.buffer=ambienceBuffers.fire;fs.loop=true;ff.type='lowpass';ff.frequency.value=2300;
       fs.connect(ff).connect(ambientMaster);fs.start();ambientSources.push(fs);
     }catch(e){stopAmbience();}
   }
@@ -126,11 +151,14 @@
     if(!sound||!context||context.state!=='running')return;
     try{
       const t=context.currentTime,len=Math.floor(context.sampleRate*.48);
-      const buffer=context.createBuffer(1,len,context.sampleRate),data=buffer.getChannelData(0);
-      for(let i=0;i<len;i++){const p=i/len;data[i]=(Math.random()*2-1)*Math.pow(Math.sin(Math.PI*p),1.6)*(.62+.38*Math.sin(p*32));}
+      if(!rustleBuffer){
+        rustleBuffer=context.createBuffer(1,len,context.sampleRate);const data=rustleBuffer.getChannelData(0);
+        for(let i=0;i<len;i++){const p=i/len;data[i]=(Math.random()*2-1)*Math.pow(Math.sin(Math.PI*p),1.6)*(.62+.38*Math.sin(p*32));}
+      }
       const source=context.createBufferSource(),filter=context.createBiquadFilter(),gain=context.createGain();
-      source.buffer=buffer;filter.type='bandpass';filter.frequency.setValueAtTime(1900,t);filter.frequency.exponentialRampToValueAtTime(650,t+.46);filter.Q.value=.7;
-      gain.gain.value=.085;source.connect(filter).connect(gain).connect(context.destination);source.start();
+      source.buffer=rustleBuffer;source.playbackRate.value=.96+Math.random()*.08;filter.type='bandpass';filter.frequency.setValueAtTime(1900,t);filter.frequency.exponentialRampToValueAtTime(650,t+.46);filter.Q.value=.7;
+      gain.gain.value=.085;source.connect(filter).connect(gain).connect(context.destination);
+      source.onended=()=>{try{source.disconnect();filter.disconnect();gain.disconnect()}catch(_){}};source.start();
     }catch(e){}
   }
   function pageRustle(){
